@@ -119,11 +119,7 @@ const withIosEmbraceAddInitializer: ConfigPlugin<EmbraceProps> = (
       "EmbraceInitializer.swift",
     );
 
-    writeIfNotExists(
-      filePath,
-      getEmbraceInitializerContents(props.iOSAppId),
-      "withIosEmbraceAddInitializer",
-    );
+    fs.writeFileSync(filePath, getEmbraceInitializerContents(props.iOSAppId));
 
     const projectRelativePath = path.join(
       projectName,
