@@ -567,6 +567,35 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].attributes["emb.type"]?.description, "ux.view")
   }
 
+  func testNumberAttributesAreNotBooleans() async throws {
+    let attributes: [String: Any] = [
+      "one": 1,
+      "zero": 0,
+      "flag": true,
+      "numbers": [1, 0],
+      "flags": [true, false]
+    ]
+
+    module.startSpan(tracerName: "test", tracerVersion: "v1", tracerSchemaUrl: "",
+                     spanBridgeId: "span_0", name: "my-span", kind: "", time: 0.0,
+                     attributes: NSDictionary(dictionary: attributes), links: NSArray(), parentId: "",
+                     resolve: promise.resolve, reject: promise.reject)
+    module.endSpan(spanBridgeId: "span_0", time: 0.0)
+
+    let exportedSpans = try await getExportedSpans()
+
+    guard exportedSpans.count == 1 else {
+        XCTFail("Expected 1 exported span, got \(exportedSpans.count). Names: \(exportedSpans.map { $0.name })")
+        return
+    }
+
+    XCTAssertEqual(exportedSpans[0].attributes["one"], .int(1))
+    XCTAssertEqual(exportedSpans[0].attributes["zero"], .int(0))
+    XCTAssertEqual(exportedSpans[0].attributes["flag"], .bool(true))
+    XCTAssertEqual(exportedSpans[0].attributes["numbers"], .string("[1, 0]"))
+    XCTAssertEqual(exportedSpans[0].attributes["flags"], .string("[true, false]"))
+  }
+
   func testCreateSpanPathStartSpanSimple() async throws {
     createSpanModule.startSpan(tracerName: "test", tracerVersion: "v1", tracerSchemaUrl: "",
                                spanBridgeId: "span_0", name: "my-span", kind: "", time: 0.0,
@@ -724,6 +753,35 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].attributes["my-attr1"], .string("some-string"))
     XCTAssertEqual(exportedSpans[0].attributes["my-attr2"], .int(344))
     XCTAssertEqual(exportedSpans[0].attributes["my-attr3"], .string("[str1, str2]"))
+  }
+
+  func testCreateSpanPathNumberAttributesAreNotBooleans() async throws {
+    let attributes: [String: Any] = [
+      "one": 1,
+      "zero": 0,
+      "flag": true,
+      "numbers": [1, 0],
+      "flags": [true, false]
+    ]
+
+    createSpanModule.startSpan(tracerName: "test", tracerVersion: "v1", tracerSchemaUrl: "",
+                               spanBridgeId: "span_0", name: "my-span", kind: "", time: 0.0,
+                               attributes: NSDictionary(dictionary: attributes), links: NSArray(), parentId: "",
+                               resolve: promise.resolve, reject: promise.reject)
+    createSpanModule.endSpan(spanBridgeId: "span_0", time: 0.0)
+
+    let exportedSpans = try await getExportedSpans()
+
+    guard exportedSpans.count == 1 else {
+        XCTFail("Expected 1 exported span, got \(exportedSpans.count). Names: \(exportedSpans.map { $0.name })")
+        return
+    }
+
+    XCTAssertEqual(exportedSpans[0].attributes["one"], .int(1))
+    XCTAssertEqual(exportedSpans[0].attributes["zero"], .int(0))
+    XCTAssertEqual(exportedSpans[0].attributes["flag"], .bool(true))
+    XCTAssertEqual(exportedSpans[0].attributes["numbers"], .string("[1, 0]"))
+    XCTAssertEqual(exportedSpans[0].attributes["flags"], .string("[true, false]"))
   }
 
   func testCreateSpanPathAddEvent() async throws {
