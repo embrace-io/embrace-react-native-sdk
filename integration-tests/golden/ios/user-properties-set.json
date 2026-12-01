@@ -1,58 +1,65 @@
 {
   "spans": [
     {
+      "resource": {
+        "disk_total_capacity": 1995165736960,
+        "os_build": "25G342",
+        "sdk_version": "7.2.0",
+        "app_framework": 2,
+        "process_pre_warm": false,
+        "hosted_sdk_version": "7.3.0",
+        "device_architecture": "arm64e",
+        "app_version": "1.0",
+        "hosted_platform_version": "0.87.0",
+        "os_name": "ios",
+        "service.version": "1.0",
+        "app_bundle_id": "io.embrace.rn87",
+        "os_type": "darwin",
+        "device_model": "arm64",
+        "react_native_bundle_id": "a5a8aa66ede1bf81d97ff1bdd22028a8",
+        "os_version": "27.2",
+        "service.name": "io.embrace.rn87:rn87",
+        "sdk_platform": "ios",
+        "launch_count": null,
+        "telemetry.sdk.language": "swift",
+        "screen_resolution": null,
+        "build_id": "72CF9D0000E23A1185D628C773B3191E",
+        "device_manufacturer": "Apple",
+        "jailbroken": false,
+        "environment_detail": "si",
+        "os_alternate_type": "iOS",
+        "build": "1",
+        "environment": "dev",
+        "process_identifier": "3B0416FF98A84E6FA48457BC49460596",
+        "process_start_time": 1796133868521055000
+      },
+      "metadata": {
+        "user_id": "user-identifier",
+        "personas": [
+          "persona1"
+        ]
+      },
+      "version": "1.0",
+      "type": "spans",
       "data": {
-        "span_snapshots": [],
         "spans": [
           {
-            "trace_id": "4d31be1716d5e40b5d4a8f5c90c81002",
-            "name": "emb-session",
-            "events": [
-              {
-                "time_unix_nano": 1790701446347291000,
-                "name": "emb-ui-tap",
-                "attributes": [
-                  {
-                    "value": "ux.tap",
-                    "key": "emb.type"
-                  },
-                  {
-                    "value": "RCTParagraphComponentView",
-                    "key": "view.name"
-                  },
-                  {
-                    "value": "201,819",
-                    "key": "tap.coords"
-                  }
-                ]
-              },
-              {
-                "time_unix_nano": 1790701447311297000,
-                "name": "emb-ui-tap",
-                "attributes": [
-                  {
-                    "value": "ux.tap",
-                    "key": "emb.type"
-                  },
-                  {
-                    "value": "201,251",
-                    "key": "tap.coords"
-                  },
-                  {
-                    "value": "RCTParagraphComponentView",
-                    "key": "view.name"
-                  }
-                ]
-              }
-            ],
             "attributes": [
               {
-                "value": "ux.session",
-                "key": "emb.type"
+                "key": "emb.type",
+                "value": "ux.session"
               },
               {
-                "value": "3884C5AA5D9744E5A810701A4BBFED22",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
                 "key": "session.id"
+              },
+              {
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "emb.user_session_id"
+              },
+              {
+                "value": "FDA3B99237214F7F927130D2B88BDF22",
+                "key": "emb.session_part_id"
               },
               {
                 "value": "foreground",
@@ -71,65 +78,154 @@
                 "key": "emb.clean_exit"
               },
               {
-                "value": "1790701445683019264",
+                "value": "1796133915169227008",
                 "key": "emb.heartbeat_time_unix_nano"
               },
               {
-                "value": "14",
-                "key": "emb.session_number"
+                "value": "16",
+                "key": "emb.session_part_number"
+              },
+              {
+                "value": "16",
+                "key": "emb.user_session_part_index"
+              },
+              {
+                "value": "1796133793728869888",
+                "key": "emb.user_session_start_ts"
+              },
+              {
+                "value": "43200",
+                "key": "emb.user_session_max_duration_seconds"
+              },
+              {
+                "value": "1800",
+                "key": "emb.user_session_inactivity_timeout_seconds"
               }
             ],
+            "span_id": "88d8a55f86e2b18b",
+            "end_time_unix_nano": 1796133917658114800,
             "status": "ok",
-            "end_time_unix_nano": 1790701448777820200,
-            "span_id": "5865c465c55e9378",
-            "start_time_unix_nano": 1790701440679281000,
-            "links": []
+            "links": [],
+            "trace_id": "68d711ae48341aa8fc351ee845503506",
+            "name": "emb-session",
+            "start_time_unix_nano": 1796133915169141000,
+            "events": [
+              {
+                "name": "emb-ui-tap",
+                "time_unix_nano": 1796133915283513000,
+                "attributes": [
+                  {
+                    "value": "ux.tap",
+                    "key": "emb.type"
+                  },
+                  {
+                    "value": "201,815",
+                    "key": "tap.coords"
+                  },
+                  {
+                    "value": "RCTParagraphComponentView",
+                    "key": "view.name"
+                  }
+                ]
+              },
+              {
+                "name": "emb-ui-tap",
+                "time_unix_nano": 1796133916213999000,
+                "attributes": [
+                  {
+                    "value": "RCTParagraphComponentView",
+                    "key": "view.name"
+                  },
+                  {
+                    "value": "ux.tap",
+                    "key": "emb.type"
+                  },
+                  {
+                    "value": "201,249",
+                    "key": "tap.coords"
+                  }
+                ]
+              }
+            ]
           },
           {
-            "trace_id": "3328882b624b816d5df7150996f0feff",
-            "name": "network",
-            "events": [],
             "attributes": [
-              {
-                "key": "test.attr",
-                "value": "654321"
-              },
-              {
-                "key": "view.launch",
-                "value": "false"
-              },
               {
                 "key": "package",
                 "value": "@react-navigation/native"
               },
               {
-                "key": "view.state.end",
-                "value": "active"
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
               },
               {
                 "key": "emb.type",
                 "value": "ux.view"
               },
               {
+                "key": "view.launch",
+                "value": "false"
+              },
+              {
+                "key": "emb.session_part_id",
+                "value": "FDA3B99237214F7F927130D2B88BDF22"
+              },
+              {
+                "key": "view.state.end",
+                "value": "active"
+              },
+              {
                 "key": "view.name",
                 "value": "network"
               },
               {
-                "key": "session.id",
-                "value": "3884C5AA5D9744E5A810701A4BBFED22"
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "test.attr",
+                "value": "654321"
               }
             ],
-            "status": "ok",
-            "end_time_unix_nano": 1790701446428825600,
-            "span_id": "f7ad21fd821feaf9",
-            "start_time_unix_nano": 1790701440682314800,
-            "links": []
+            "span_id": "4ddef6f4e7de3ac1",
+            "end_time_unix_nano": 1796133915370852900,
+            "status": "unset",
+            "links": [],
+            "name": "network",
+            "trace_id": "5e05919eacbf4f746020ba3893cd97cc",
+            "start_time_unix_nano": 1796133915169587200,
+            "events": []
           },
           {
-            "trace_id": "864fe42a46b869eff241428b45d1df2e",
-            "name": "user",
-            "events": [],
             "attributes": [
+              {
+                "key": "view.name",
+                "value": "user"
+              },
+              {
+                "key": "test.attr",
+                "value": "654321"
+              },
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.session_part_id",
+                "value": "FDA3B99237214F7F927130D2B88BDF22"
+              },
+              {
+                "key": "package",
+                "value": "@react-navigation/native"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "value": "ux.view",
+                "key": "emb.type"
+              },
               {
                 "value": "inactive",
                 "key": "view.state.end"
@@ -137,73 +233,20 @@
               {
                 "value": "false",
                 "key": "view.launch"
-              },
-              {
-                "value": "654321",
-                "key": "test.attr"
-              },
-              {
-                "value": "ux.view",
-                "key": "emb.type"
-              },
-              {
-                "value": "@react-navigation/native",
-                "key": "package"
-              },
-              {
-                "value": "user",
-                "key": "view.name"
-              },
-              {
-                "value": "3884C5AA5D9744E5A810701A4BBFED22",
-                "key": "session.id"
               }
             ],
-            "status": "ok",
-            "end_time_unix_nano": 1790701448169291500,
-            "start_time_unix_nano": 1790701446428934700,
-            "span_id": "57907b9c86c44f2a",
-            "links": []
+            "span_id": "4b249e66af80566d",
+            "end_time_unix_nano": 1796133917019227100,
+            "status": "unset",
+            "links": [],
+            "name": "user",
+            "trace_id": "e871248b39336336d1c98b5d47182ba3",
+            "start_time_unix_nano": 1796133915370882000,
+            "events": []
           }
-        ]
-      },
-      "metadata": {
-        "user_id": "user-identifier",
-        "personas": [
-          "persona1"
-        ]
-      },
-      "version": "1.0",
-      "resource": {
-        "os_alternate_type": "iOS",
-        "environment": "dev",
-        "launch_count": null,
-        "app_framework": 2,
-        "os_version": "26.4.1",
-        "os_type": "darwin",
-        "hosted_platform_version": "0.87.0",
-        "app_bundle_id": "io.embrace.rn87",
-        "build_id": "0992A060585B3F5D85249A06A158EACD",
-        "jailbroken": false,
-        "screen_resolution": null,
-        "app_version": "1.0",
-        "build": "1",
-        "environment_detail": "si",
-        "process_start_time": 1790701396226521000,
-        "device_model": "arm64",
-        "device_architecture": "arm64e",
-        "os_build": "25G83",
-        "react_native_bundle_id": "8edd6938c99423382ba1ea16d4be06be",
-        "disk_total_capacity": 994610155520,
-        "process_pre_warm": false,
-        "os_name": "ios",
-        "sdk_platform": "ios",
-        "device_manufacturer": "Apple",
-        "hosted_sdk_version": "7.1.0",
-        "sdk_version": "6.22.0",
-        "process_identifier": "C081F24DA0E74B31B29C54B1AB65579F"
-      },
-      "type": "spans"
+        ],
+        "span_snapshots": []
+      }
     }
   ],
   "logs": []
