@@ -3,7 +3,7 @@
   "version": "7.3.0",
   "description": "A React Native wrapper for the Embrace SDK",
   "dependencies": {
-    "glob": "^14.0.2",
+    "glob": "^15.0.0",
     "inquirer": "^12.0.0",
     "xcode": "^4.0.0"
   },
