@@ -190,31 +190,51 @@ public class EmbraceManagerModuleImpl {
         }
     }
 
-    public void addSessionProperty(String key, String value, boolean permanent, Promise promise) {
+    public void addUserSessionProperty(String key, String value, String scope, Promise promise) {
+        PropertyScope propertyScope = toPropertyScope(scope);
+        if (propertyScope == null) {
+            promise.reject("ADD_USER_SESSION_PROPERTY_ERROR", "Invalid property scope: " + scope);
+            return;
+        }
         try {
-            PropertyScope scope = permanent ? PropertyScope.PERMANENT : PropertyScope.USER_SESSION;
-            Boolean success = Embrace.INSTANCE.addUserSessionProperty(key, value, scope);
+            Boolean success = Embrace.INSTANCE.addUserSessionProperty(key, value, propertyScope);
             promise.resolve(success);
         } catch(Exception e) {
-            promise.reject("ADD_SESSION_PROPERTY_ERROR", "Error adding session property", e);
+            promise.reject("ADD_USER_SESSION_PROPERTY_ERROR", "Error adding user session property", e);
         }
     }
 
-    public void removeSessionProperty(String key, Promise promise) {
+    private static PropertyScope toPropertyScope(String scope) {
+        if (scope == null) {
+            return null;
+        }
+        switch (scope) {
+            case "userSession":
+                return PropertyScope.USER_SESSION;
+            case "process":
+                return PropertyScope.PROCESS;
+            case "permanent":
+                return PropertyScope.PERMANENT;
+            default:
+                return null;
+        }
+    }
+
+    public void removeUserSessionProperty(String key, Promise promise) {
         try {
             Embrace.INSTANCE.removeUserSessionProperty(key);
             promise.resolve(true);
         } catch(Exception e) {
-            promise.reject("REMOVE_SESSION_PROPERTY_ERROR", "Error removing session property", e);
+            promise.reject("REMOVE_USER_SESSION_PROPERTY_ERROR", "Error removing user session property", e);
         }
     }
 
-    public void endSession(Promise promise) {
+    public void endUserSession(Promise promise) {
         try {
             Embrace.INSTANCE.endUserSession();
             promise.resolve(true);
         } catch(Exception e) {
-            promise.reject("END_SESSION_ERROR", "Error ending session", e);
+            promise.reject("END_USER_SESSION_ERROR", "Error ending user session", e);
         }
     }
 
@@ -235,11 +255,11 @@ public class EmbraceManagerModuleImpl {
         }
     }
 
-    public void getCurrentSessionId(Promise promise) {
+    public void getCurrentUserSessionId(Promise promise) {
         try {
             promise.resolve(Embrace.INSTANCE.getCurrentUserSessionId());
         } catch(Exception e) {
-            promise.reject("GET_CURRENT_SESSION_ID_ERROR", "Error getting current session ID", e);
+            promise.reject("GET_CURRENT_USER_SESSION_ID_ERROR", "Error getting current user session ID", e);
         }
     }
 

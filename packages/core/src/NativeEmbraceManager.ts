@@ -8,15 +8,15 @@ export interface Spec extends TurboModule {
   setJavaScriptPatchNumber(patch: string): Promise<boolean>;
 
   getDeviceId(): Promise<string>;
-  getCurrentSessionId(): Promise<string>;
+  getCurrentUserSessionId(): Promise<string>;
   getLastRunEndState(): Promise<string>;
-  endSession(): Promise<boolean>;
-  addSessionProperty(
+  endUserSession(): Promise<boolean>;
+  addUserSessionProperty(
     key: string,
     value: string,
-    permanent: boolean,
+    scope: string,
   ): Promise<boolean>;
-  removeSessionProperty(key: string): Promise<boolean>;
+  removeUserSessionProperty(key: string): Promise<boolean>;
 
   setUserIdentifier(userIdentifier: string): Promise<boolean>;
   clearUserIdentifier(): Promise<boolean>;

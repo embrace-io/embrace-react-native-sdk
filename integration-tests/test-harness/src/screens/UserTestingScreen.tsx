@@ -9,10 +9,10 @@ import {
   addUserPersona,
   clearUserPersona,
   clearAllUserPersonas,
-  addSessionProperty,
-  removeSessionProperty,
+  addUserSessionProperty,
+  removeUserSessionProperty,
   getDeviceId,
-  getCurrentSessionId,
+  getCurrentUserSessionId,
   getLastRunEndState,
 } from "@embrace-io/react-native";
 
@@ -52,11 +52,11 @@ const UserTestingScreen = () => {
 
   const setSessionProperties = useCallback(async () => {
     try {
-      await addSessionProperty("my-property", "foo-bar", false);
-      await addSessionProperty(
+      await addUserSessionProperty("my-property", "foo-bar");
+      await addUserSessionProperty(
         "my-permanent-property",
         "foo-bar-permanent",
-        true,
+        "permanent",
       );
     } catch (e) {
       console.log("failed to set session properties");
@@ -65,8 +65,8 @@ const UserTestingScreen = () => {
 
   const clearSessionProperties = useCallback(async () => {
     try {
-      await removeSessionProperty("my-property");
-      await removeSessionProperty("my-permanent-property");
+      await removeUserSessionProperty("my-property");
+      await removeUserSessionProperty("my-permanent-property");
     } catch (e) {
       console.log("failed to clear session properties");
     }
@@ -82,7 +82,7 @@ const UserTestingScreen = () => {
     try {
       setMetadata({
         deviceId: await getDeviceId(),
-        sessionId: await getCurrentSessionId(),
+        sessionId: await getCurrentUserSessionId(),
         lastRunEndState: await getLastRunEndState(),
       });
     } catch (e) {
