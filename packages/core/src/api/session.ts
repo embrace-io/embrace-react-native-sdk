@@ -1,9 +1,12 @@
 /**
  * Session API
  *
- * Provides methods for managing session properties and retrieving session metadata.
- * Sessions are the core unit of data collection in Embrace and represent a single
- * period of user interaction with the app.
+ * Provides methods for managing user session properties and retrieving session metadata.
+ *
+ * A user session is a period of user interaction with the app. It ends after a period of
+ * inactivity, when it reaches its maximum duration, or when `endUserSession` is called. Each
+ * user session is made up of one or more session parts, and a new part starts every time
+ * the app moves between the foreground and the background.
  *
  * @see {@link https://embrace.io/docs/react-native/features/identify-users | Session Properties Documentation}
  * @see {@link https://embrace.io/docs/react-native/features/session-metadata | Session Metadata Documentation}
@@ -12,105 +15,133 @@
 import {safePromise} from "../utils/promiseHandler";
 import {EmbraceManagerModule} from "../EmbraceManagerModule";
 
-type SessionStatus = "INVALID" | "CRASH" | "CLEAN_EXIT";
+type LastRunEndState = "INVALID" | "CRASH" | "CLEAN_EXIT";
 
 /**
- * Adds a key-value property to the current session.
+ * How long a user session property lasts.
  *
- * Session properties are searchable in the Embrace dashboard and can be used to
+ * - `"userSession"` - cleared when the current user session ends. On Android it is also cleared
+ *   when the app process ends, even if the user session continues in the next process.
+ * - `"process"` - cleared when the app process ends, even if the user session continues in the
+ *   next process. Kept across user sessions within the same process.
+ * - `"permanent"` - kept across user sessions and app launches until it is removed
+ */
+type PropertyScope = "userSession" | "process" | "permanent";
+
+const PROPERTY_SCOPES: readonly PropertyScope[] = [
+  "userSession",
+  "process",
+  "permanent",
+];
+
+/**
+ * Adds a key-value property to the current user session.
+ *
+ * User session properties are searchable in the Embrace dashboard and can be used to
  * filter and categorize sessions.
+ *
+ * Avoid reusing a key with a different scope: Android replaces the existing property, while iOS
+ * keeps both and reports the one with the shorter scope.
  *
  * @param key - The property name
  * @param value - The property value
- * @param permanent - If `true`, the property persists across sessions until explicitly removed.
- *   If `false`, the property is cleared when the session ends.
+ * @param scope - How long the property lasts, see {@link PropertyScope}. Defaults to `"userSession"`.
  * @returns A promise that resolves to `true` if the property was successfully added, `false` otherwise
  *
  * @example
  * ```typescript
- * import { addSessionProperty } from '@embrace-io/react-native';
+ * import { addUserSessionProperty } from '@embrace-io/react-native';
  *
- * // Temporary property (cleared at session end)
- * addSessionProperty('launch_type', 'push_notification', false);
+ * // Cleared when the user session ends
+ * addUserSessionProperty('launch_type', 'push_notification');
  *
- * // Permanent property (persists across sessions)
- * addSessionProperty('subscription_tier', 'premium', true);
+ * // Cleared when the app process ends
+ * addUserSessionProperty('cold_start', 'true', 'process');
+ *
+ * // Kept until removed
+ * addUserSessionProperty('subscription_tier', 'premium', 'permanent');
  * ```
  */
-const addSessionProperty = (
+const addUserSessionProperty = (
   key: string,
   value: string,
-  permanent: boolean,
-): Promise<boolean> =>
-  safePromise(
-    EmbraceManagerModule.addSessionProperty(key, value, permanent),
-    "addSessionProperty",
+  scope: PropertyScope = "userSession",
+): Promise<boolean> => {
+  if (!PROPERTY_SCOPES.includes(scope)) {
+    console.warn(
+      `[Embrace] addUserSessionProperty: invalid scope "${String(scope)}", expected one of ${PROPERTY_SCOPES.join(", ")}`,
+    );
+    return Promise.resolve(false);
+  }
+
+  return safePromise(
+    EmbraceManagerModule.addUserSessionProperty(key, value, scope),
+    "addUserSessionProperty",
     false,
   );
+};
 
 /**
- * Removes a previously set session property.
+ * Removes a previously set user session property, whatever its scope.
  *
  * @param key - The property name to remove
  * @returns A promise from the native module call
  *
  * @example
  * ```typescript
- * import { removeSessionProperty } from '@embrace-io/react-native';
+ * import { removeUserSessionProperty } from '@embrace-io/react-native';
  *
- * removeSessionProperty('launch_type');
+ * removeUserSessionProperty('launch_type');
  * ```
  */
-const removeSessionProperty = (key: string) =>
+const removeUserSessionProperty = (key: string) =>
   safePromise(
-    EmbraceManagerModule.removeSessionProperty(key),
-    "removeSessionProperty",
+    EmbraceManagerModule.removeUserSessionProperty(key),
+    "removeUserSessionProperty",
     false,
   );
 
 /**
- * Manually ends the current session and starts a new one.
+ * Manually ends the current user session and starts a new one.
  *
- * Sessions normally end when the app is backgrounded. Use this to force a session
- * boundary at a specific point in the user flow.
+ * User sessions normally end after a period of inactivity or when they reach their maximum
+ * duration; moving the app to the background only ends the current session part. Use this to
+ * force a user session boundary at a specific point in the user flow, such as a logout.
+ *
+ * Calls made within 5 seconds of the previous call are ignored.
  *
  * @returns A promise from the native module call
  *
  * @example
  * ```typescript
- * import { endSession } from '@embrace-io/react-native';
+ * import { endUserSession } from '@embrace-io/react-native';
  *
- * // End session after a major user flow completes
- * await endSession();
+ * // End the user session when the user logs out
+ * await endUserSession();
  * ```
  */
-const endSession = () =>
-  safePromise(EmbraceManagerModule.endSession(), "endSession", false);
+const endUserSession = () =>
+  safePromise(EmbraceManagerModule.endUserSession(), "endUserSession", false);
 
 /**
- * Retrieves the ID of the currently active session.
+ * Retrieves the ID of the current user session.
  *
  * Must be called after the SDK has been initialized.
  *
- * @returns A promise that resolves to the current session ID string
- *
- * @remarks
- * If called inside an `AppState` change listener, the session may be in the process
- * of ending. Consider adding a delay or calling at another point in the lifecycle
- * to ensure you get the session ID you expect.
+ * @returns A promise that resolves to the current user session ID string
  *
  * @example
  * ```typescript
- * import { getCurrentSessionId } from '@embrace-io/react-native';
+ * import { getCurrentUserSessionId } from '@embrace-io/react-native';
  *
- * const sessionId = await getCurrentSessionId();
- * console.log('Current session:', sessionId);
+ * const userSessionId = await getCurrentUserSessionId();
+ * console.log('Current user session:', userSessionId);
  * ```
  */
-const getCurrentSessionId = (): Promise<string> =>
+const getCurrentUserSessionId = (): Promise<string> =>
   safePromise(
-    EmbraceManagerModule.getCurrentSessionId(),
-    "getCurrentSessionId",
+    EmbraceManagerModule.getCurrentUserSessionId(),
+    "getCurrentUserSessionId",
     "",
   );
 
@@ -138,9 +169,9 @@ const getCurrentSessionId = (): Promise<string> =>
  * }
  * ```
  */
-const getLastRunEndState = (): Promise<SessionStatus> =>
+const getLastRunEndState = (): Promise<LastRunEndState> =>
   safePromise(
-    EmbraceManagerModule.getLastRunEndState() as Promise<SessionStatus>,
+    EmbraceManagerModule.getLastRunEndState() as Promise<LastRunEndState>,
     "getLastRunEndState",
     "INVALID",
   );
@@ -149,7 +180,7 @@ const getLastRunEndState = (): Promise<SessionStatus> =>
  * Retrieves the Embrace device ID.
  *
  * The device ID is a stable identifier assigned by the Embrace SDK that persists
- * across app sessions. It can be used to look up all sessions from a specific device
+ * across user sessions. It can be used to look up all sessions from a specific device
  * in the Embrace dashboard.
  *
  * @returns A promise that resolves to the device ID string
@@ -166,11 +197,12 @@ const getDeviceId = (): Promise<string> =>
   safePromise(EmbraceManagerModule.getDeviceId(), "getDeviceId", "");
 
 export {
-  addSessionProperty,
-  removeSessionProperty,
-  endSession,
-  getCurrentSessionId,
+  addUserSessionProperty,
+  removeUserSessionProperty,
+  endUserSession,
+  getCurrentUserSessionId,
   getLastRunEndState,
   getDeviceId,
-  type SessionStatus,
+  type LastRunEndState,
+  type PropertyScope,
 };

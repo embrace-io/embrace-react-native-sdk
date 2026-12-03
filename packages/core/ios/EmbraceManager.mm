@@ -64,10 +64,10 @@ RCT_EXPORT_METHOD(getDeviceId:(RCTPromiseResolveBlock)resolve
   [self.impl getDeviceId:resolve rejecter:reject];
 }
 
-RCT_EXPORT_METHOD(getCurrentSessionId:(RCTPromiseResolveBlock)resolve
+RCT_EXPORT_METHOD(getCurrentUserSessionId:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 {
-  [self.impl getCurrentSessionId:resolve rejecter:reject];
+  [self.impl getCurrentUserSessionId:resolve rejecter:reject];
 }
 
 RCT_EXPORT_METHOD(getLastRunEndState:(RCTPromiseResolveBlock)resolve
@@ -76,26 +76,26 @@ RCT_EXPORT_METHOD(getLastRunEndState:(RCTPromiseResolveBlock)resolve
   [self.impl getLastRunEndState:resolve rejecter:reject];
 }
 
-RCT_EXPORT_METHOD(endSession:(RCTPromiseResolveBlock)resolve
+RCT_EXPORT_METHOD(endUserSession:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 {
-  [self.impl endSession:resolve rejecter:reject];
+  [self.impl endUserSession:resolve rejecter:reject];
 }
 
-RCT_EXPORT_METHOD(addSessionProperty:(NSString *)key
+RCT_EXPORT_METHOD(addUserSessionProperty:(NSString *)key
                   value:(NSString *)value
-                  permanent:(BOOL)permanent
+                  scope:(NSString *)scope
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 {
-  [self.impl addSessionProperty:key value:value permanent:permanent resolver:resolve rejecter:reject];
+  [self.impl addUserSessionProperty:key value:value scope:scope resolver:resolve rejecter:reject];
 }
 
-RCT_EXPORT_METHOD(removeSessionProperty:(NSString *)key
+RCT_EXPORT_METHOD(removeUserSessionProperty:(NSString *)key
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 {
-  [self.impl removeSessionProperty:key resolver:resolve rejecter:reject];
+  [self.impl removeUserSessionProperty:key resolver:resolve rejecter:reject];
 }
 
 RCT_EXPORT_METHOD(setUserIdentifier:(NSString *)userIdentifier
