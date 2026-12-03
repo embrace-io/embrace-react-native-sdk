@@ -18,6 +18,12 @@ private let EMB_TYPE_KEY = "emb.type"
 // Should not get hit under normal circumstances, add as a guard against misinstrumentation
 private let MAX_STORED_SPANS = 10000
 
+private extension NSNumber {
+  var isBoolean: Bool {
+    return CFGetTypeID(self) == CFBooleanGetTypeID()
+  }
+}
+
 private enum SpanPath {
   case otel(TracerProvider)
   case embrace
@@ -97,16 +103,16 @@ public class EmbraceTracerProvider: NSObject {
       if let key = key as? String {
         if let value = value as? String {
           attributes.updateValue(AttributeValue(value), forKey: key)
-        } else if let value = value as? Bool {
-          attributes.updateValue(AttributeValue(value), forKey: key)
+        } else if let value = value as? NSNumber, value.isBoolean {
+          attributes.updateValue(AttributeValue(value.boolValue), forKey: key)
         } else if let value = value as? Int {
           attributes.updateValue(AttributeValue(value), forKey: key)
         } else if let value = value as? Double {
           attributes.updateValue(AttributeValue(value), forKey: key)
         } else if let value = value as? [String] {
           attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
-        } else if let value = value as? [Bool] {
-          attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
+        } else if let value = value as? [NSNumber], value.allSatisfy(\.isBoolean) {
+          attributes.updateValue(.string(AttributeValue(value.map(\.boolValue)).description), forKey: key)
         } else if let value = value as? [Int] {
           attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
         } else if let value = value as? [Double] {
