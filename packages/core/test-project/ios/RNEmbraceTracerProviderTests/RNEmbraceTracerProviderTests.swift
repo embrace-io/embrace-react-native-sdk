@@ -183,7 +183,8 @@ class EmbraceTracerProviderTests: XCTestCase {
       "my-attr3": 344,
       "my-attr4": ["str1", "str2"],
       "my-attr5": [22, 44],
-      "my-attr6": [true, false]
+      "my-attr6": [true, false],
+      "my-attr7": [1.5, 2.0]
     ]
     let links = [
       [
@@ -221,18 +222,19 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].kind, SpanKind.client)
     XCTAssertEqual(exportedSpans[0].startTime, Date(timeIntervalSince1970: 1718386928.001))
 
-    guard exportedSpans[0].attributes.count == 10 else {
-        XCTFail("Expected 10 attributes on span, got \(exportedSpans[0].attributes.keys.sorted())")
+    guard exportedSpans[0].attributes.count == 11 else {
+        XCTFail("Expected 11 attributes on span, got \(exportedSpans[0].attributes.keys.sorted())")
         return
     }
 
-    XCTAssertEqual(exportedSpans[0].attributes.count, 10)
+    XCTAssertEqual(exportedSpans[0].attributes.count, 11)
     XCTAssertEqual(exportedSpans[0].attributes["my-attr1"]?.description, "some-string")
     XCTAssertEqual(exportedSpans[0].attributes["my-attr2"]?.description, "true")
     XCTAssertEqual(exportedSpans[0].attributes["my-attr3"]?.description, "344")
-    XCTAssertEqual(exportedSpans[0].attributes["my-attr4"]?.description, "[str1, str2]")
-    XCTAssertEqual(exportedSpans[0].attributes["my-attr5"]?.description, "[22, 44]")
-    XCTAssertEqual(exportedSpans[0].attributes["my-attr6"]?.description, "[true, false]")
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr4"], .string("[str1, str2]"))
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr5"], .string("[22, 44]"))
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr6"], .string("[true, false]"))
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr7"], .string("[1.5, 2.0]"))
 
     guard exportedSpans[0].links.count == 2 else {
         XCTFail("Expected 2 links on span, got \(exportedSpans[0].links.count)")
@@ -397,9 +399,9 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].attributes["my-attr1"]?.description, "some-string")
     XCTAssertEqual(exportedSpans[0].attributes["my-attr2"]?.description, "true")
     XCTAssertEqual(exportedSpans[0].attributes["my-attr3"]?.description, "344")
-    XCTAssertEqual(exportedSpans[0].attributes["my-attr4"]?.description, "[str1, str2]")
-    XCTAssertEqual(exportedSpans[0].attributes["my-attr5"]?.description, "[22, 44]")
-    XCTAssertEqual(exportedSpans[0].attributes["my-attr6"]?.description, "[true, false]")
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr4"], .string("[str1, str2]"))
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr5"], .string("[22, 44]"))
+    XCTAssertEqual(exportedSpans[0].attributes["my-attr6"], .string("[true, false]"))
   }
 
   func testAddEvent() async throws {
@@ -411,7 +413,8 @@ class EmbraceTracerProviderTests: XCTestCase {
       "my-attr1": "some-string"
     ]), time: 0.0)
     module.addEvent(spanBridgeId: "span_0", eventName: "my-2nd-event", attributes: NSDictionary(dictionary: [
-      "my-attr2": "other-string"
+      "my-attr2": "other-string",
+      "my-attr3": ["str1", "str2"]
     ]), time: 1518386928052.0)
     module.endSpan(spanBridgeId: "span_0", time: 0.0)
 
@@ -429,8 +432,9 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].events[0].attributes.count, 1)
     XCTAssertEqual(exportedSpans[0].events[0].attributes["my-attr1"]?.description, "some-string")
     XCTAssertEqual(exportedSpans[0].events[1].name, "my-2nd-event")
-    XCTAssertEqual(exportedSpans[0].events[1].attributes.count, 1)
+    XCTAssertEqual(exportedSpans[0].events[1].attributes.count, 2)
     XCTAssertEqual(exportedSpans[0].events[1].attributes["my-attr2"]?.description, "other-string")
+    XCTAssertEqual(exportedSpans[0].events[1].attributes["my-attr3"], .string("[str1, str2]"))
     XCTAssertEqual(exportedSpans[0].events[1].timestamp, Date(timeIntervalSince1970: 1518386928.052))
   }
 

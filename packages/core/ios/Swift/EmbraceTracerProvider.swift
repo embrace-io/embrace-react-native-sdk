@@ -104,13 +104,13 @@ public class EmbraceTracerProvider: NSObject {
         } else if let value = value as? Double {
           attributes.updateValue(AttributeValue(value), forKey: key)
         } else if let value = value as? [String] {
-          attributes.updateValue(AttributeValue(value), forKey: key)
+          attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
         } else if let value = value as? [Bool] {
-          attributes.updateValue(AttributeValue(value), forKey: key)
+          attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
         } else if let value = value as? [Int] {
-          attributes.updateValue(AttributeValue(value), forKey: key)
+          attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
         } else if let value = value as? [Double] {
-          attributes.updateValue(AttributeValue(value), forKey: key)
+          attributes.updateValue(.string(AttributeValue(value).description), forKey: key)
         } else {
           os_log("invalid attribute for key:%@", log: log, type: .error, key)
           continue
