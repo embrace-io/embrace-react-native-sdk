@@ -1,151 +1,187 @@
 {
   "spans": [
     {
-      "resource": {
-        "process_identifier": "C081F24DA0E74B31B29C54B1AB65579F",
-        "disk_total_capacity": 994610155520,
-        "device_architecture": "arm64e",
-        "screen_resolution": null,
-        "device_model": "arm64",
-        "react_native_bundle_id": "8edd6938c99423382ba1ea16d4be06be",
-        "environment": "dev",
-        "device_manufacturer": "Apple",
-        "process_pre_warm": false,
-        "environment_detail": "si",
-        "hosted_sdk_version": "7.1.0",
-        "os_build": "25G83",
-        "process_start_time": 1790701396226521000,
-        "sdk_platform": "ios",
-        "jailbroken": false,
-        "app_bundle_id": "io.embrace.rn87",
-        "os_alternate_type": "iOS",
-        "build_id": "0992A060585B3F5D85249A06A158EACD",
-        "os_type": "darwin",
-        "hosted_platform_version": "0.87.0",
-        "os_name": "ios",
-        "sdk_version": "6.22.0",
-        "launch_count": null,
-        "app_framework": 2,
-        "os_version": "26.4.1",
-        "app_version": "1.0",
-        "build": "1"
-      },
       "metadata": {
         "personas": []
       },
-      "type": "spans",
       "version": "1.0",
+      "type": "spans",
+      "resource": {
+        "sdk_platform": "ios",
+        "device_architecture": "arm64e",
+        "environment": "dev",
+        "os_type": "darwin",
+        "screen_resolution": null,
+        "device_model": "arm64",
+        "os_alternate_type": "iOS",
+        "hosted_platform_version": "0.87.0",
+        "app_bundle_id": "io.embrace.rn87",
+        "hosted_sdk_version": "7.3.0",
+        "build": "1",
+        "telemetry.sdk.language": "swift",
+        "os_name": "ios",
+        "build_id": "72CF9D0000E23A1185D628C773B3191E",
+        "device_manufacturer": "Apple",
+        "process_pre_warm": false,
+        "service.version": "1.0",
+        "service.name": "io.embrace.rn87:rn87",
+        "react_native_bundle_id": "a5a8aa66ede1bf81d97ff1bdd22028a8",
+        "process_identifier": "3B0416FF98A84E6FA48457BC49460596",
+        "jailbroken": false,
+        "os_version": "27.2",
+        "sdk_version": "7.2.0",
+        "app_framework": 2,
+        "os_build": "25G342",
+        "launch_count": null,
+        "app_version": "1.0",
+        "environment_detail": "si",
+        "process_start_time": 1796133868521055000,
+        "disk_total_capacity": 1995165736960
+      },
       "data": {
         "span_snapshots": [],
         "spans": [
           {
+            "span_id": "5970eaff870b8ae6",
+            "status": "ok",
             "name": "emb-session",
-            "start_time_unix_nano": 1790701523632185900,
             "attributes": [
               {
-                "key": "emb.type",
-                "value": "ux.session"
+                "value": "ux.session",
+                "key": "emb.type"
               },
               {
-                "key": "session.id",
-                "value": "92C1AA4E250E423097D3FFD1F3AA5A2B"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "session.id"
               },
               {
-                "key": "emb.state",
-                "value": "foreground"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "emb.user_session_id"
               },
               {
-                "key": "emb.cold_start",
-                "value": "false"
+                "value": "B6B6C256780E4BD69B788403B9979EBB",
+                "key": "emb.session_part_id"
               },
               {
-                "key": "emb.terminated",
-                "value": "false"
+                "value": "foreground",
+                "key": "emb.state"
               },
               {
-                "key": "emb.clean_exit",
-                "value": "true"
+                "value": "false",
+                "key": "emb.cold_start"
               },
               {
-                "key": "emb.heartbeat_time_unix_nano",
-                "value": "1790701523634361088"
+                "value": "false",
+                "key": "emb.terminated"
               },
               {
-                "key": "emb.session_number",
-                "value": "22"
+                "value": "true",
+                "key": "emb.clean_exit"
+              },
+              {
+                "value": "1796133989772214784",
+                "key": "emb.heartbeat_time_unix_nano"
+              },
+              {
+                "value": "24",
+                "key": "emb.session_part_number"
+              },
+              {
+                "value": "24",
+                "key": "emb.user_session_part_index"
+              },
+              {
+                "value": "1796133793728869888",
+                "key": "emb.user_session_start_ts"
+              },
+              {
+                "value": "43200",
+                "key": "emb.user_session_max_duration_seconds"
+              },
+              {
+                "value": "1800",
+                "key": "emb.user_session_inactivity_timeout_seconds"
               }
             ],
             "events": [
               {
-                "time_unix_nano": 1790701524000845000,
-                "name": "emb-ui-tap",
                 "attributes": [
                   {
-                    "key": "view.name",
-                    "value": "RCTViewComponentView"
+                    "value": "RCTParagraphComponentView",
+                    "key": "view.name"
                   },
                   {
-                    "key": "tap.coords",
-                    "value": "40,819"
+                    "value": "ux.tap",
+                    "key": "emb.type"
                   },
                   {
-                    "key": "emb.type",
-                    "value": "ux.tap"
+                    "value": "40,815",
+                    "key": "tap.coords"
                   }
-                ]
+                ],
+                "time_unix_nano": 1796133989888487000,
+                "name": "emb-ui-tap"
               },
               {
-                "time_unix_nano": 1790701524954297000,
-                "name": "emb-ui-tap",
                 "attributes": [
                   {
-                    "key": "emb.type",
-                    "value": "ux.tap"
+                    "value": "201,405",
+                    "key": "tap.coords"
                   },
                   {
-                    "key": "view.name",
-                    "value": "RCTParagraphComponentView"
+                    "value": "RCTParagraphComponentView",
+                    "key": "view.name"
                   },
                   {
-                    "key": "tap.coords",
-                    "value": "201,406"
+                    "value": "ux.tap",
+                    "key": "emb.type"
                   }
-                ]
+                ],
+                "time_unix_nano": 1796133990814609200,
+                "name": "emb-ui-tap"
               }
             ],
-            "span_id": "9094292380806848",
-            "end_time_unix_nano": 1790701525932105000,
-            "trace_id": "368f023d68ca9d467e5d875bd691ac13",
-            "status": "ok",
-            "links": []
+            "links": [],
+            "end_time_unix_nano": 1796133991738873900,
+            "start_time_unix_nano": 1796133989772160000,
+            "trace_id": "f858170e48a252965e16b263d4ac96dc"
           },
           {
+            "span_id": "b120849ec4e5c84b",
+            "status": "unset",
             "name": "log",
-            "start_time_unix_nano": 1790701523634731000,
             "attributes": [
               {
-                "key": "package",
-                "value": "@react-navigation/native"
+                "value": "false",
+                "key": "view.launch"
               },
               {
-                "key": "view.name",
-                "value": "log"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "emb.user_session_id"
               },
               {
-                "key": "emb.type",
-                "value": "ux.view"
+                "value": "ux.view",
+                "key": "emb.type"
               },
               {
-                "key": "view.launch",
-                "value": "false"
+                "value": "log",
+                "key": "view.name"
               },
               {
-                "key": "test.attr",
-                "value": "654321"
+                "value": "654321",
+                "key": "test.attr"
               },
               {
-                "value": "92C1AA4E250E423097D3FFD1F3AA5A2B",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
                 "key": "session.id"
+              },
+              {
+                "value": "B6B6C256780E4BD69B788403B9979EBB",
+                "key": "emb.session_part_id"
+              },
+              {
+                "value": "@react-navigation/native",
+                "key": "package"
               },
               {
                 "value": "inactive",
@@ -153,11 +189,10 @@
               }
             ],
             "events": [],
-            "span_id": "d54ff53c045cbe0e",
-            "end_time_unix_nano": 1790701525302809300,
-            "trace_id": "a00c2318bcdd8e70f9244338a11ef728",
-            "status": "ok",
-            "links": []
+            "links": [],
+            "end_time_unix_nano": 1796133991103370000,
+            "start_time_unix_nano": 1796133989772452900,
+            "trace_id": "d7d6c597829a56507243bee0962dac49"
           }
         ]
       }
@@ -165,124 +200,151 @@
   ],
   "logs": [
     {
-      "version": "1.0",
+      "type": "logs",
       "resource": {
-        "process_identifier": "C081F24DA0E74B31B29C54B1AB65579F",
-        "disk_total_capacity": 994610155520,
-        "device_architecture": "arm64e",
-        "screen_resolution": null,
-        "device_model": "arm64",
-        "react_native_bundle_id": "8edd6938c99423382ba1ea16d4be06be",
-        "device_manufacturer": "Apple",
-        "environment": "dev",
+        "disk_total_capacity": 1995165736960,
+        "os_build": "25G342",
+        "sdk_version": "7.2.0",
+        "app_framework": 2,
         "process_pre_warm": false,
-        "environment_detail": "si",
-        "hosted_sdk_version": "7.1.0",
-        "os_alternate_type": "iOS",
-        "process_start_time": 1790701396226521000,
-        "sdk_platform": "ios",
-        "app_bundle_id": "io.embrace.rn87",
-        "os_build": "25G83",
-        "jailbroken": false,
-        "build_id": "0992A060585B3F5D85249A06A158EACD",
-        "os_type": "darwin",
+        "hosted_sdk_version": "7.3.0",
+        "device_architecture": "arm64e",
+        "app_version": "1.0",
         "hosted_platform_version": "0.87.0",
         "os_name": "ios",
-        "sdk_version": "6.22.0",
+        "service.version": "1.0",
+        "app_bundle_id": "io.embrace.rn87",
+        "os_type": "darwin",
+        "device_model": "arm64",
+        "react_native_bundle_id": "a5a8aa66ede1bf81d97ff1bdd22028a8",
+        "os_version": "27.2",
+        "service.name": "io.embrace.rn87:rn87",
         "launch_count": null,
-        "app_framework": 2,
+        "sdk_platform": "ios",
+        "telemetry.sdk.language": "swift",
+        "screen_resolution": null,
+        "build_id": "72CF9D0000E23A1185D628C773B3191E",
+        "jailbroken": false,
+        "device_manufacturer": "Apple",
+        "environment_detail": "si",
+        "os_alternate_type": "iOS",
         "build": "1",
-        "os_version": "26.4.1",
-        "app_version": "1.0"
+        "environment": "dev",
+        "process_identifier": "3B0416FF98A84E6FA48457BC49460596",
+        "process_start_time": 1796133868521055000
       },
-      "metadata": {
-        "personas": []
-      },
-      "type": "logs",
       "data": {
         "logs": [
           {
-            "time_unix_nano": "1790701525024356864",
+            "time_unix_nano": "1796133990881611776",
+            "severity_text": "WARN",
             "body": "This is a Warning log without stacktrace",
             "severity_number": 13,
-            "severity_text": "WARN",
             "attributes": [
               {
                 "key": "emb.state",
                 "value": "foreground"
               },
               {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
                 "key": "session.id",
-                "value": "92C1AA4E250E423097D3FFD1F3AA5A2B"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
               },
               {
                 "key": "emb.type",
                 "value": "sys.log"
               },
               {
+                "key": "emb.session_part_id",
+                "value": "B6B6C256780E4BD69B788403B9979EBB"
+              },
+              {
                 "key": "log.record.uid",
-                "value": "A788DECD766540BE8685F0A4EF46ED3E"
+                "value": "C6DCC843EA784CF598E5FCA2924F27AF"
               }
             ]
           },
           {
-            "time_unix_nano": "1790701525024386048",
+            "time_unix_nano": "1796133990881643008",
+            "severity_text": "ERROR",
+            "body": "This is a Error log without stacktrace",
+            "severity_number": 17,
             "attributes": [
               {
-                "key": "session.id",
-                "value": "92C1AA4E250E423097D3FFD1F3AA5A2B"
+                "key": "emb.session_part_id",
+                "value": "B6B6C256780E4BD69B788403B9979EBB"
               },
               {
-                "key": "emb.state",
-                "value": "foreground"
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
               },
               {
                 "key": "emb.type",
                 "value": "sys.log"
               },
               {
-                "key": "log.record.uid",
-                "value": "517115B0EBEE40A0AE822DB715417B8B"
-              }
-            ],
-            "body": "This is a Error log without stacktrace",
-            "severity_number": 17,
-            "severity_text": "ERROR"
-          },
-          {
-            "time_unix_nano": "1790701525024395008",
-            "attributes": [
-              {
-                "key": "session.id",
-                "value": "92C1AA4E250E423097D3FFD1F3AA5A2B"
-              },
-              {
                 "key": "emb.state",
                 "value": "foreground"
+              },
+              {
+                "key": "log.record.uid",
+                "value": "DF10CA499B2B459B85BC8FFBE51BF0E7"
+              }
+            ]
+          },
+          {
+            "time_unix_nano": "1796133990881659136",
+            "severity_text": "WARN",
+            "body": "This is a Message (log without stacktrace)",
+            "severity_number": 13,
+            "attributes": [
+              {
+                "key": "property.test",
+                "value": "abcd"
               },
               {
                 "key": "another.property",
                 "value": "efghy-jklmn-opqrs-tuvwx-yz"
               },
               {
-                "key": "property.test",
-                "value": "abcd"
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
               },
               {
                 "key": "emb.type",
                 "value": "sys.log"
               },
               {
+                "key": "emb.session_part_id",
+                "value": "B6B6C256780E4BD69B788403B9979EBB"
+              },
+              {
+                "key": "emb.state",
+                "value": "foreground"
+              },
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
                 "key": "log.record.uid",
-                "value": "F1DAADA69C4441D8B5961503F80121DE"
+                "value": "B13B026D9D3E4915AF8047CD78E912BF"
               }
-            ],
-            "body": "This is a Message (log without stacktrace)",
-            "severity_number": 13,
-            "severity_text": "WARN"
+            ]
           }
         ]
-      }
+      },
+      "metadata": {
+        "personas": []
+      },
+      "version": "1.0"
     }
   ]
 }
