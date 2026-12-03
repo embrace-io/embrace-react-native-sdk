@@ -465,39 +465,62 @@ class RNEmbraceCoreTest {
     }
 
     @Test
-    fun endSessionStartsANewUserSessionThatKeepsOnlyPermanentProperties() {
-        embraceModuleSpy.addSessionProperty("permanent-key", "permanent-value", true, promise)
-        embraceModuleSpy.addSessionProperty("temporary-key", "temporary-value", false, promise)
-        embraceModuleSpy.addSessionProperty("removed-key", "removed-value", false, promise)
-        embraceModuleSpy.removeSessionProperty("removed-key", promise)
-        verify(promise, times(4)).resolve(true)
-        val endedSessionId = currentSessionId()
-
-        embraceModuleSpy.endSession(promise)
-
+    fun endUserSessionStartsANewUserSessionThatKeepsOnlyProcessAndPermanentProperties() {
+        embraceModuleSpy.addUserSessionProperty("permanent-key", "permanent-value", "permanent", promise)
+        embraceModuleSpy.addUserSessionProperty("process-key", "process-value", "process", promise)
+        embraceModuleSpy.addUserSessionProperty("temporary-key", "temporary-value", "userSession", promise)
+        embraceModuleSpy.addUserSessionProperty("removed-key", "removed-value", "userSession", promise)
+        embraceModuleSpy.removeUserSessionProperty("removed-key", promise)
         verify(promise, times(5)).resolve(true)
-        val nextSessionId = currentSessionId()
+        val endedSessionId = currentUserSessionId()
+
+        embraceModuleSpy.endUserSession(promise)
+
+        verify(promise, times(6)).resolve(true)
+        val nextSessionId = currentUserSessionId()
         assertTrue(endedSessionId.isNotEmpty())
         assertTrue(nextSessionId.isNotEmpty())
         assertNotEquals(endedSessionId, nextSessionId)
 
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-        embraceModuleSpy.endSession(promise)
+        embraceModuleSpy.endUserSession(promise)
 
         val endedSession = endedSessionSpan(endedSessionId)
         assertEquals("permanent-value", endedSession.attributes["emb.properties.permanent-key"])
+        assertEquals("process-value", endedSession.attributes["emb.properties.process-key"])
         assertEquals("temporary-value", endedSession.attributes["emb.properties.temporary-key"])
         assertNull(endedSession.attributes["emb.properties.removed-key"])
         val nextSession = endedSessionSpan(nextSessionId)
         assertEquals("permanent-value", nextSession.attributes["emb.properties.permanent-key"])
+        assertEquals("process-value", nextSession.attributes["emb.properties.process-key"])
         assertNull(nextSession.attributes["emb.properties.temporary-key"])
 
-        embraceModuleSpy.removeSessionProperty("permanent-key", promise)
+        // A process property that outlived a user session can still be removed
+        val lastSessionId = currentUserSessionId()
+        embraceModuleSpy.removeUserSessionProperty("process-key", promise)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        embraceModuleSpy.endUserSession(promise)
+
+        val lastSession = endedSessionSpan(lastSessionId)
+        assertEquals("permanent-value", lastSession.attributes["emb.properties.permanent-key"])
+        assertNull(lastSession.attributes["emb.properties.process-key"])
+
+        embraceModuleSpy.removeUserSessionProperty("permanent-key", promise)
     }
 
-    private fun currentSessionId(): String {
+    @Test
+    fun addUserSessionPropertyRejectsAnInvalidScope() {
+        val scopePromise: Promise = mock()
+
+        embraceModuleSpy.addUserSessionProperty("key", "value", "session", scopePromise)
+
+        verify(scopePromise).reject("ADD_USER_SESSION_PROPERTY_ERROR", "Invalid property scope: session")
+        verify(scopePromise, never()).resolve(anyOrNull())
+    }
+
+    private fun currentUserSessionId(): String {
         val idPromise: Promise = mock()
-        embraceModuleSpy.getCurrentSessionId(idPromise)
+        embraceModuleSpy.getCurrentUserSessionId(idPromise)
         return argumentCaptor<String>().apply { verify(idPromise).resolve(capture()) }.firstValue
     }
 

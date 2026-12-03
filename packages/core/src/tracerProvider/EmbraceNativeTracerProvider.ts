@@ -29,8 +29,8 @@ class EmbraceNativeTracerProvider implements TracerProvider {
     this.spanContextSyncBehaviour = spanContextSyncBehaviour;
 
     AppState.addEventListener("change", () => {
-      // Embrace ends the current session when the app switches between foreground and background, at that point
-      // we can clear any completed spans from memory as they won't be valid to reference anymore
+      // Embrace ends the current session part when the app switches between foreground and background, at that
+      // point we can clear any completed spans from memory as they won't be valid to reference anymore
       TracerProviderModule.clearCompletedSpans();
     });
   }

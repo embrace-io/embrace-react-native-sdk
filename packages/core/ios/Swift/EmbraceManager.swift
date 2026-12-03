@@ -101,11 +101,11 @@ public class EmbraceManager: NSObject {
     }
 
     @objc
-    public func getCurrentSessionId(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        if let sessionId = EmbraceIO.shared.currentUserSessionId {
-            resolve(sessionId)
+    public func getCurrentUserSessionId(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        if let userSessionId = EmbraceIO.shared.currentUserSessionId {
+            resolve(userSessionId)
         } else {
-            reject("GET_SESSION_ID", "Error getting sessionId", nil)
+            reject("GET_CURRENT_USER_SESSION_ID_ERROR", "Error getting current user session ID", nil)
         }
     }
 
@@ -157,9 +157,9 @@ public class EmbraceManager: NSObject {
     }
 
     @objc
-    public func endSession(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+    public func endUserSession(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         guard isSDKStarted() else {
-            reject("END_SESSION_ERROR", "Embrace SDK may not be initialized", nil)
+            reject("END_USER_SESSION_ERROR", "Embrace SDK may not be initialized", nil)
             return
         }
         EmbraceIO.shared.endUserSession()
@@ -188,25 +188,44 @@ public class EmbraceManager: NSObject {
         resolve(true)
     }
 
-    @objc(removeSessionProperty:resolver:rejecter:)
-    public func removeSessionProperty(_ key: String, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
-        // Depending on how `addSessionProperty` was called we may have added this key as either
-        // .userSession or .permanent so remove both here, multiple calls to remove are safe
+    @objc(removeUserSessionProperty:resolver:rejecter:)
+    public func removeUserSessionProperty(_ key: String, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        // The key may have been added with any lifespan, so remove it from all of them;
+        // multiple calls to remove are safe
         EmbraceIO.shared.setProperty(key: key, value: nil, lifespan: .permanent)
+        EmbraceIO.shared.setProperty(key: key, value: nil, lifespan: .process)
         EmbraceIO.shared.setProperty(key: key, value: nil, lifespan: .userSession)
         resolve(true)
     }
 
-    @objc(addSessionProperty:value:permanent:resolver:rejecter:)
-    public func addSessionProperty(
+    @objc(addUserSessionProperty:value:scope:resolver:rejecter:)
+    public func addUserSessionProperty(
         _ key: String,
         value: String,
-        permanent: Bool,
+        scope: String,
         resolver resolve: @escaping RCTPromiseResolveBlock,
         rejecter reject: @escaping RCTPromiseRejectBlock
     ) {
-        EmbraceIO.shared.setProperty(key: key, value: value, lifespan: permanent ? .permanent : .userSession)
+        guard let lifespan = metadataLifespan(fromScope: scope) else {
+            reject("ADD_USER_SESSION_PROPERTY_ERROR", "Invalid property scope: \(scope)", nil)
+            return
+        }
+        EmbraceIO.shared.setProperty(key: key, value: value, lifespan: lifespan)
         resolve(true)
+    }
+
+    // Should match the scopes defined in: packages/core/src/api/session.ts
+    func metadataLifespan(fromScope scope: String) -> MetadataLifespan? {
+        switch scope {
+        case "userSession":
+            return .userSession
+        case "process":
+            return .process
+        case "permanent":
+            return .permanent
+        default:
+            return nil
+        }
     }
 
     @objc(logMessageWithSeverityAndProperties:severity:properties:stacktrace:includeStacktrace:resolver:rejecter:)

@@ -11,7 +11,7 @@ describe("User", () => {
     await tap("USER TESTING", 500);
   });
 
-  // User identity and permanent session properties survive the session end and `noReset: true`,
+  // User identity and permanent and process session properties survive the session end and `noReset: true`,
   // so undo them or they leak into later tests and later specs.
   afterEach(async () => {
     await tap("USER TESTING");
@@ -68,10 +68,12 @@ describe("User", () => {
     expect(first).toHaveAttributes({
       "emb.properties.my-property": "foo-bar",
       "emb.properties.my-permanent-property": "foo-bar-permanent",
+      "emb.properties.my-process-property": "foo-bar-process",
     });
     expect(second).toHaveAttributes({
       "emb.properties.my-property": "foo-bar",
       "emb.properties.my-permanent-property": "foo-bar-permanent",
+      "emb.properties.my-process-property": "foo-bar-process",
     });
   });
 

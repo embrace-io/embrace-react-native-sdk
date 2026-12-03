@@ -698,6 +698,14 @@ class EmbraceManagerTests: XCTestCase {
         XCTAssertEqual(exportedSpans[0].status.isError, true)
         XCTAssertNotNil(exportedSpans[0].attributes["emb.w3c_traceparent"])
     }
+
+    func testMetadataLifespanFromScope() {
+        XCTAssertEqual(module.metadataLifespan(fromScope: "userSession"), .userSession)
+        XCTAssertEqual(module.metadataLifespan(fromScope: "process"), .process)
+        XCTAssertEqual(module.metadataLifespan(fromScope: "permanent"), .permanent)
+        XCTAssertNil(module.metadataLifespan(fromScope: "session"))
+        XCTAssertNil(module.metadataLifespan(fromScope: ""))
+    }
 }
 
 class ComputeBundleIDTests: XCTestCase {
