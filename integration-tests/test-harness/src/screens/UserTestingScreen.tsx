@@ -58,6 +58,11 @@ const UserTestingScreen = () => {
         "foo-bar-permanent",
         "permanent",
       );
+      await addUserSessionProperty(
+        "my-process-property",
+        "foo-bar-process",
+        "process",
+      );
     } catch (e) {
       console.log("failed to set session properties");
     }
@@ -67,6 +72,7 @@ const UserTestingScreen = () => {
     try {
       await removeUserSessionProperty("my-property");
       await removeUserSessionProperty("my-permanent-property");
+      await removeUserSessionProperty("my-process-property");
     } catch (e) {
       console.log("failed to clear session properties");
     }

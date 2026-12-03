@@ -495,8 +495,17 @@ class RNEmbraceCoreTest {
         assertEquals("process-value", nextSession.attributes["emb.properties.process-key"])
         assertNull(nextSession.attributes["emb.properties.temporary-key"])
 
-        embraceModuleSpy.removeUserSessionProperty("permanent-key", promise)
+        // A process property that outlived a user session can still be removed
+        val lastSessionId = currentUserSessionId()
         embraceModuleSpy.removeUserSessionProperty("process-key", promise)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        embraceModuleSpy.endUserSession(promise)
+
+        val lastSession = endedSessionSpan(lastSessionId)
+        assertEquals("permanent-value", lastSession.attributes["emb.properties.permanent-key"])
+        assertNull(lastSession.attributes["emb.properties.process-key"])
+
+        embraceModuleSpy.removeUserSessionProperty("permanent-key", promise)
     }
 
     @Test

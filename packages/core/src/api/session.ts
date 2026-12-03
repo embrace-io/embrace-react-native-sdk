@@ -20,8 +20,10 @@ type LastRunEndState = "INVALID" | "CRASH" | "CLEAN_EXIT";
 /**
  * How long a user session property lasts.
  *
- * - `"userSession"` - cleared when the current user session ends
- * - `"process"` - kept across user sessions, cleared when the app process ends
+ * - `"userSession"` - cleared when the current user session ends. On Android it is also cleared
+ *   when the app process ends, even if the user session continues in the next process.
+ * - `"process"` - cleared when the app process ends, even if the user session continues in the
+ *   next process. Kept across user sessions within the same process.
  * - `"permanent"` - kept across user sessions and app launches until it is removed
  */
 type PropertyScope = "userSession" | "process" | "permanent";

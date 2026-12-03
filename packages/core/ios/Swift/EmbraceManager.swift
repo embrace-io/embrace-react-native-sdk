@@ -215,7 +215,7 @@ public class EmbraceManager: NSObject {
     }
 
     // Should match the scopes defined in: packages/core/src/api/session.ts
-    private func metadataLifespan(fromScope scope: String) -> MetadataLifespan? {
+    func metadataLifespan(fromScope scope: String) -> MetadataLifespan? {
         switch scope {
         case "userSession":
             return .userSession
