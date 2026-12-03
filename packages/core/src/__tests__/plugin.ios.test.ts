@@ -142,6 +142,38 @@ describe("Expo Config Plugin iOS", () => {
         expectedAfterEmbrace,
       );
     });
+
+    it("replaces an existing 6.x EmbraceInitializer.swift", async () => {
+      const {pbx, tmp} = setupTempProjectFile(
+        "xcodeprojWithEmbraceInitializer.pbxproj",
+      );
+      const initializerPath = path.join(
+        tmp,
+        "basictestapp",
+        "EmbraceInitializer.swift",
+      );
+      fs.writeFileSync(
+        initializerPath,
+        `try EmbraceIO.setup(options: .withAppId("ios789", platform: .reactNative))
+try EmbraceIO.shared.start()
+`,
+      );
+
+      const mockConfig = getMockModConfig({
+        platform: "ios",
+        platformProjectRoot: tmp,
+        projectName: "basictestapp",
+        modResults: pbx,
+      });
+
+      withIosEmbraceAddInitializer(mockConfig, embraceProps);
+      const modFunc = mockWithXcodeProject.mock.lastCall[0];
+      await modFunc(mockConfig);
+
+      expect(fs.readFileSync(initializerPath).toString()).toEqual(
+        readMockFile("EmbraceInitializer.swift"),
+      );
+    });
   });
 
   describe("withIosEmbraceInvokeInitializer", () => {
