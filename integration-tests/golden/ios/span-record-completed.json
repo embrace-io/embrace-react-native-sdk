@@ -2,261 +2,360 @@
   "spans": [
     {
       "resource": {
+        "hosted_sdk_version": "7.3.0",
+        "app_framework": 2,
+        "device_manufacturer": "Apple",
+        "device_model": "arm64",
+        "disk_total_capacity": 1995165736960,
+        "telemetry.sdk.language": "swift",
+        "hosted_platform_version": "0.87.0",
+        "os_build": "25G342",
+        "os_type": "darwin",
+        "service.name": "io.embrace.rn87:rn87",
+        "app_version": "1.0",
+        "launch_count": null,
+        "environment": "dev",
+        "app_bundle_id": "io.embrace.rn87",
+        "process_start_time": 1796133790561639200,
+        "build": "1",
+        "screen_resolution": null,
+        "service.version": "1.0",
+        "process_pre_warm": false,
+        "os_version": "27.2",
+        "environment_detail": "si",
+        "os_alternate_type": "iOS",
+        "os_name": "ios",
+        "react_native_bundle_id": "a5a8aa66ede1bf81d97ff1bdd22028a8",
+        "sdk_version": "7.2.0",
+        "device_architecture": "arm64e",
         "sdk_platform": "ios",
         "jailbroken": false,
-        "sdk_version": "6.22.0",
-        "os_name": "ios",
-        "disk_total_capacity": 994610155520,
-        "build": "1",
-        "os_type": "darwin",
-        "process_start_time": 1790701324981581800,
-        "process_pre_warm": false,
-        "os_version": "26.4.1",
-        "app_bundle_id": "io.embrace.rn87",
-        "process_identifier": "EE3D6121A93143FA9EFFEFEC5D2CC997",
-        "environment": "dev",
-        "hosted_sdk_version": "7.1.0",
-        "app_framework": 2,
-        "build_id": "0992A060585B3F5D85249A06A158EACD",
-        "os_alternate_type": "iOS",
-        "app_version": "1.0",
-        "device_model": "arm64",
-        "react_native_bundle_id": "8edd6938c99423382ba1ea16d4be06be",
-        "device_architecture": "arm64e",
-        "device_manufacturer": "Apple",
-        "environment_detail": "si",
-        "launch_count": null,
-        "screen_resolution": null,
-        "hosted_platform_version": "0.87.0",
-        "os_build": "25G83"
+        "build_id": "72CF9D0000E23A1185D628C773B3191E",
+        "process_identifier": "7F6B8E6117744F65AEB38BE5C630E163"
       },
       "type": "spans",
       "data": {
+        "span_snapshots": [
+          {
+            "events": [],
+            "name": "test-5",
+            "attributes": [
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.session_part_id",
+                "value": "ADAEE9C83DAC4DA2AC867943E99AAB64"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.type",
+                "value": "perf"
+              }
+            ],
+            "span_id": "69cbf0fa3f26bf6b",
+            "trace_id": "cada12a38c671e7ddd69555f1b8999f3",
+            "status": "unset",
+            "start_time_unix_nano": 1796133829880524000,
+            "links": []
+          }
+        ],
         "spans": [
           {
-            "name": "emb-session",
-            "links": [],
-            "span_id": "3adc588ecaffed48",
-            "end_time_unix_nano": 1790701388944535000,
-            "start_time_unix_nano": 1790701386139288000,
+            "end_time_unix_nano": 1796133862069058800,
             "attributes": [
               {
                 "value": "ux.session",
                 "key": "emb.type"
               },
               {
-                "value": "E848A06C88F44296AEE0FFD29EDA7087",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
                 "key": "session.id"
               },
               {
-                "value": "foreground",
-                "key": "emb.state"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "emb.user_session_id"
               },
               {
-                "value": "false",
-                "key": "emb.cold_start"
+                "key": "emb.session_part_id",
+                "value": "C6A7FC91117747BCB90FB2175ABF2A87"
               },
               {
-                "value": "false",
-                "key": "emb.terminated"
+                "key": "emb.state",
+                "value": "foreground"
               },
               {
-                "value": "true",
-                "key": "emb.clean_exit"
+                "key": "emb.cold_start",
+                "value": "false"
               },
               {
-                "value": "1790701386142103040",
-                "key": "emb.heartbeat_time_unix_nano"
+                "key": "emb.terminated",
+                "value": "false"
               },
               {
-                "value": "8",
-                "key": "emb.session_number"
+                "key": "emb.clean_exit",
+                "value": "true"
+              },
+              {
+                "key": "emb.heartbeat_time_unix_nano",
+                "value": "1796133859657998080"
+              },
+              {
+                "key": "emb.session_part_number",
+                "value": "9"
+              },
+              {
+                "key": "emb.user_session_part_index",
+                "value": "9"
+              },
+              {
+                "key": "emb.user_session_start_ts",
+                "value": "1796133793728869888"
+              },
+              {
+                "key": "emb.user_session_max_duration_seconds",
+                "value": "43200"
+              },
+              {
+                "key": "emb.user_session_inactivity_timeout_seconds",
+                "value": "1800"
               }
             ],
+            "name": "emb-session",
+            "trace_id": "46abb1200fa35bcd5df5066882e52217",
+            "links": [],
             "events": [
               {
                 "name": "emb-ui-tap",
-                "time_unix_nano": 1790701386507053800,
                 "attributes": [
                   {
                     "key": "emb.type",
                     "value": "ux.tap"
                   },
                   {
-                    "value": "RCTParagraphComponentView",
-                    "key": "view.name"
+                    "key": "view.name",
+                    "value": "RCTParagraphComponentView"
                   },
                   {
-                    "value": "120,819",
-                    "key": "tap.coords"
+                    "key": "tap.coords",
+                    "value": "201,517"
                   }
-                ]
+                ],
+                "time_unix_nano": 1796133861153709800
               },
               {
-                "time_unix_nano": 1790701387960259000,
                 "name": "emb-ui-tap",
                 "attributes": [
                   {
-                    "value": "ux.tap",
-                    "key": "emb.type"
+                    "key": "view.name",
+                    "value": "RCTParagraphComponentView"
                   },
                   {
-                    "value": "RCTParagraphComponentView",
-                    "key": "view.name"
+                    "key": "tap.coords",
+                    "value": "120,815"
                   },
                   {
-                    "value": "201,496",
-                    "key": "tap.coords"
+                    "key": "emb.type",
+                    "value": "ux.tap"
                   }
-                ]
+                ],
+                "time_unix_nano": 1796133859767716900
               }
             ],
-            "trace_id": "d62417a0216b6f591083c722360d7190",
-            "status": "ok"
+            "start_time_unix_nano": 1796133859657954000,
+            "status": "ok",
+            "span_id": "845cf37e64924c9f"
           },
           {
-            "status": "ok",
-            "links": [],
-            "span_id": "227dcbeb5210ae91",
-            "end_time_unix_nano": 1790701388322441200,
-            "start_time_unix_nano": 1790701386142549000,
+            "events": [],
+            "name": "span",
             "attributes": [
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
               {
                 "key": "view.name",
                 "value": "span"
               },
               {
-                "key": "session.id",
-                "value": "E848A06C88F44296AEE0FFD29EDA7087"
+                "key": "view.state.end",
+                "value": "inactive"
               },
               {
-                "key": "emb.type",
-                "value": "ux.view"
-              },
-              {
-                "key": "package",
-                "value": "@react-navigation/native"
+                "key": "emb.session_part_id",
+                "value": "C6A7FC91117747BCB90FB2175ABF2A87"
               },
               {
                 "key": "view.launch",
                 "value": "false"
               },
               {
-                "key": "test.attr",
-                "value": "654321"
+                "key": "package",
+                "value": "@react-navigation/native"
               },
               {
-                "key": "view.state.end",
-                "value": "inactive"
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.type",
+                "value": "ux.view"
+              },
+              {
+                "key": "test.attr",
+                "value": "654321"
               }
             ],
-            "events": [],
-            "trace_id": "73f6268ca23dbb24f61b63a1781bbb0f",
-            "name": "span"
+            "span_id": "e28238746fb44792",
+            "trace_id": "fef324cec8033b47a0ea46d40ebc0f44",
+            "status": "unset",
+            "start_time_unix_nano": 1796133859658196000,
+            "links": [],
+            "end_time_unix_nano": 1796133861450969000
           },
           {
-            "status": "ok",
+            "events": [],
+            "name": "test-1",
+            "attributes": [
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.session_part_id",
+                "value": "C6A7FC91117747BCB90FB2175ABF2A87"
+              },
+              {
+                "key": "emb.type",
+                "value": "perf"
+              }
+            ],
+            "span_id": "937ace391c329744",
+            "trace_id": "787e61b1a0b78ef2d4f13e04e9b37f66",
+            "status": "unset",
+            "start_time_unix_nano": 1796133861230475000,
             "links": [],
-            "span_id": "d47da2ddfabde108",
-            "end_time_unix_nano": 1790701388039955700,
-            "start_time_unix_nano": 1790701388039839500,
+            "end_time_unix_nano": 1796133861230563000
+          },
+          {
+            "events": [
+              {
+                "name": "completed-span-event",
+                "time_unix_nano": 1796133861530000000,
+                "attributes": [
+                  {
+                    "value": "bar",
+                    "key": "event-attr"
+                  },
+                  {
+                    "value": "perf",
+                    "key": "emb.type"
+                  }
+                ]
+              }
+            ],
+            "name": "my-completed-span",
             "attributes": [
               {
                 "key": "session.id",
-                "value": "E848A06C88F44296AEE0FFD29EDA7087"
-              }
-            ],
-            "events": [],
-            "trace_id": "987e9cf4972e4a570e3a89c733f9d780",
-            "name": "test-1"
-          },
-          {
-            "status": "ok",
-            "links": [],
-            "span_id": "15c2b15d10b8e99c",
-            "end_time_unix_nano": 1790701389539000000,
-            "start_time_unix_nano": 1790701388039000000,
-            "attributes": [
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
               {
                 "key": "my-attr",
                 "value": "foo"
               },
               {
-                "key": "session.id",
-                "value": "E848A06C88F44296AEE0FFD29EDA7087"
-              }
-            ],
-            "events": [
+                "key": "emb.type",
+                "value": "perf"
+              },
               {
-                "time_unix_nano": 1790701388339000000,
-                "name": "completed-span-event",
-                "attributes": [
-                  {
-                    "key": "event-attr",
-                    "value": "bar"
-                  }
-                ]
+                "key": "emb.session_part_id",
+                "value": "C6A7FC91117747BCB90FB2175ABF2A87"
               }
             ],
-            "trace_id": "cf86a68b1ed54213efcf3eb1fbaa582a",
-            "name": "my-completed-span"
-          },
-          {
-            "status": "ok",
-            "links": [],
-            "span_id": "194ff1e2c63fc20a",
-            "end_time_unix_nano": 1790701388040158200,
-            "start_time_unix_nano": 1790701388040092000,
-            "attributes": [
-              {
-                "value": "E848A06C88F44296AEE0FFD29EDA7087",
-                "key": "session.id"
-              }
-            ],
-            "events": [],
-            "trace_id": "7d94b025a78e02d1ccd069802dcde0ba",
-            "name": "my-minimal-completed-span"
-          },
-          {
-            "status": "ok",
-            "links": [],
-            "span_id": "20ad7151d4cd7c5c",
-            "end_time_unix_nano": 1790701388040264700,
-            "start_time_unix_nano": 1790701388040192500,
-            "attributes": [
-              {
-                "value": "E848A06C88F44296AEE0FFD29EDA7087",
-                "key": "session.id"
-              }
-            ],
-            "events": [],
-            "trace_id": "987e9cf4972e4a570e3a89c733f9d780",
-            "parent_span_id": "d47da2ddfabde108",
-            "name": "my-completed-span-with-parent"
-          }
-        ],
-        "span_snapshots": [
-          {
+            "span_id": "33c3389a9a845a8e",
+            "trace_id": "32b7d8556b0682088eab61a38550357b",
             "status": "unset",
+            "start_time_unix_nano": 1796133861230000000,
             "links": [],
-            "span_id": "17ce940f6999147d",
-            "start_time_unix_nano": 1790701363506484500,
+            "end_time_unix_nano": 1796133862730000100
+          },
+          {
+            "events": [],
+            "name": "my-minimal-completed-span",
             "attributes": [
               {
+                "key": "emb.session_part_id",
+                "value": "C6A7FC91117747BCB90FB2175ABF2A87"
+              },
+              {
                 "key": "session.id",
-                "value": "FB40CD4E5961498383B085307CAD0437"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.type",
+                "value": "perf"
               }
             ],
+            "span_id": "eeeba2cc8cb5f7a4",
+            "trace_id": "85b272227e21da970b129c820cc91213",
+            "status": "unset",
+            "start_time_unix_nano": 1796133861230641000,
+            "links": [],
+            "end_time_unix_nano": 1796133861230667000
+          },
+          {
             "events": [],
-            "trace_id": "54da7cfcccc1febfb2bc8467d7352c41",
-            "name": "test-5"
+            "name": "my-completed-span-with-parent",
+            "attributes": [
+              {
+                "key": "emb.session_part_id",
+                "value": "C6A7FC91117747BCB90FB2175ABF2A87"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.type",
+                "value": "perf"
+              },
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              }
+            ],
+            "status": "unset",
+            "trace_id": "787e61b1a0b78ef2d4f13e04e9b37f66",
+            "span_id": "1bb1b72b698e9880",
+            "start_time_unix_nano": 1796133861230684200,
+            "links": [],
+            "parent_span_id": "937ace391c329744",
+            "end_time_unix_nano": 1796133861230723800
           }
         ]
       },
+      "version": "1.0",
       "metadata": {
         "personas": []
-      },
-      "version": "1.0"
+      }
     }
   ],
   "logs": []
