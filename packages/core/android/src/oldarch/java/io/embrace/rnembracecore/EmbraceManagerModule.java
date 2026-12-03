@@ -43,8 +43,8 @@ public class EmbraceManagerModule extends ReactContextBaseJavaModule {
     }
 
     @ReactMethod
-    public void getCurrentSessionId(Promise promise) {
-        impl.getCurrentSessionId(promise);
+    public void getCurrentUserSessionId(Promise promise) {
+        impl.getCurrentUserSessionId(promise);
     }
 
     @ReactMethod
@@ -53,18 +53,18 @@ public class EmbraceManagerModule extends ReactContextBaseJavaModule {
     }
 
     @ReactMethod
-    public void endSession(Promise promise) {
-        impl.endSession(promise);
+    public void endUserSession(Promise promise) {
+        impl.endUserSession(promise);
     }
 
     @ReactMethod
-    public void addSessionProperty(String key, String value, boolean permanent, Promise promise) {
-        impl.addSessionProperty(key, value, permanent, promise);
+    public void addUserSessionProperty(String key, String value, String scope, Promise promise) {
+        impl.addUserSessionProperty(key, value, scope, promise);
     }
 
     @ReactMethod
-    public void removeSessionProperty(String key, Promise promise) {
-        impl.removeSessionProperty(key, promise);
+    public void removeUserSessionProperty(String key, Promise promise) {
+        impl.removeUserSessionProperty(key, promise);
     }
 
     @ReactMethod

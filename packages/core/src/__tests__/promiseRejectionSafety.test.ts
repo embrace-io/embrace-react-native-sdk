@@ -17,10 +17,10 @@ jest.mock("../EmbraceManagerModule", () => ({
       .fn()
       .mockRejectedValue(NATIVE_ERROR),
     logHandledError: jest.fn().mockRejectedValue(NATIVE_ERROR),
-    addSessionProperty: jest.fn().mockRejectedValue(NATIVE_ERROR),
-    removeSessionProperty: jest.fn().mockRejectedValue(NATIVE_ERROR),
-    endSession: jest.fn().mockRejectedValue(NATIVE_ERROR),
-    getCurrentSessionId: jest.fn().mockRejectedValue(NATIVE_ERROR),
+    addUserSessionProperty: jest.fn().mockRejectedValue(NATIVE_ERROR),
+    removeUserSessionProperty: jest.fn().mockRejectedValue(NATIVE_ERROR),
+    endUserSession: jest.fn().mockRejectedValue(NATIVE_ERROR),
+    getCurrentUserSessionId: jest.fn().mockRejectedValue(NATIVE_ERROR),
     getLastRunEndState: jest.fn().mockRejectedValue(NATIVE_ERROR),
     getDeviceId: jest.fn().mockRejectedValue(NATIVE_ERROR),
     logNetworkRequest: jest.fn().mockRejectedValue(NATIVE_ERROR),
@@ -43,10 +43,10 @@ import {
   clearUserIdentifier,
 } from "../api/user";
 import {
-  addSessionProperty,
-  removeSessionProperty,
-  endSession,
-  getCurrentSessionId,
+  addUserSessionProperty,
+  removeUserSessionProperty,
+  endUserSession,
+  getCurrentUserSessionId,
   getLastRunEndState,
   getDeviceId,
 } from "../api/session";
@@ -125,23 +125,27 @@ describe("Promise rejection safety", () => {
   });
 
   describe("session", () => {
-    it("addSessionProperty does not throw on rejection", async () => {
-      const result = await addSessionProperty("key", "value", false);
+    it("addUserSessionProperty does not throw on rejection", async () => {
+      const result = await addUserSessionProperty(
+        "key",
+        "value",
+        "userSession",
+      );
       expect(result).toBe(false);
     });
 
-    it("removeSessionProperty does not throw on rejection", async () => {
-      const result = await removeSessionProperty("key");
+    it("removeUserSessionProperty does not throw on rejection", async () => {
+      const result = await removeUserSessionProperty("key");
       expect(result).toBe(false);
     });
 
-    it("endSession does not throw on rejection", async () => {
-      const result = await endSession();
+    it("endUserSession does not throw on rejection", async () => {
+      const result = await endUserSession();
       expect(result).toBe(false);
     });
 
-    it("getCurrentSessionId does not throw on rejection", async () => {
-      const result = await getCurrentSessionId();
+    it("getCurrentUserSessionId does not throw on rejection", async () => {
+      const result = await getCurrentUserSessionId();
       expect(result).toBe("");
     });
 

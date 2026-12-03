@@ -450,6 +450,10 @@
                 "value": "foo-bar-permanent"
               },
               {
+                "key": "emb.properties.my-process-property",
+                "value": "foo-bar-process"
+              },
+              {
                 "key": "emb.properties.my-property",
                 "value": "foo-bar"
               },
@@ -1213,6 +1217,10 @@
               {
                 "key": "emb.properties.my-permanent-property",
                 "value": "foo-bar-permanent"
+              },
+              {
+                "key": "emb.properties.my-process-property",
+                "value": "foo-bar-process"
               },
               {
                 "key": "emb.properties.my-property",

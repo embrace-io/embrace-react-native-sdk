@@ -11,7 +11,7 @@ import {safePromise} from "../utils/promiseHandler";
 import {EmbraceManagerModule} from "../EmbraceManagerModule";
 
 /**
- * Adds a breadcrumb event to the current session.
+ * Adds a breadcrumb event to the current session part.
  *
  * Breadcrumbs are a lightweight way to add context to sessions. They are displayed in the
  * session timeline in the Embrace dashboard and can help trace the sequence of events
