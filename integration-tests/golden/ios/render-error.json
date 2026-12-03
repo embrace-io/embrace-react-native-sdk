@@ -2,31 +2,37 @@
   "spans": [
     {
       "data": {
+        "span_snapshots": [],
         "spans": [
           {
-            "start_time_unix_nano": 1795697244986945300,
+            "trace_id": "5cd14ea156afdbfe855428a180aa0467",
             "status": "ok",
+            "end_time_unix_nano": 1796134015723656200,
             "links": [],
+            "name": "emb-session",
+            "span_id": "b4eaf91d237bb9d0",
             "events": [
               {
+                "time_unix_nano": 1796134014781419000,
                 "name": "emb-ui-tap",
-                "time_unix_nano": 1795697245108134100,
                 "attributes": [
+                  {
+                    "key": "view.name",
+                    "value": "RCTParagraphComponentView"
+                  },
                   {
                     "key": "emb.type",
                     "value": "ux.tap"
                   },
                   {
-                    "value": "40,815",
-                    "key": "tap.coords"
-                  },
-                  {
-                    "value": "RCTParagraphComponentView",
-                    "key": "view.name"
+                    "key": "tap.coords",
+                    "value": "201,636"
                   }
                 ]
               },
               {
+                "time_unix_nano": 1796134013866880000,
+                "name": "emb-ui-tap",
                 "attributes": [
                   {
                     "value": "RCTParagraphComponentView",
@@ -37,16 +43,12 @@
                     "key": "emb.type"
                   },
                   {
-                    "value": "201,636",
+                    "value": "40,815",
                     "key": "tap.coords"
                   }
-                ],
-                "name": "emb-ui-tap",
-                "time_unix_nano": 1795697246019974000
+                ]
               }
             ],
-            "end_time_unix_nano": 1795697246961207800,
-            "name": "emb-session",
             "attributes": [
               {
                 "key": "emb.type",
@@ -54,7 +56,15 @@
               },
               {
                 "key": "session.id",
-                "value": "083A3912A8684A358E66353E7E930139"
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.session_part_id",
+                "value": "6A47D45E2CDF4CC2A26368AFA674F868"
               },
               {
                 "key": "emb.state",
@@ -74,163 +84,199 @@
               },
               {
                 "key": "emb.heartbeat_time_unix_nano",
-                "value": "1795697244987094016"
+                "value": "1796134013754056960"
               },
               {
-                "key": "emb.session_number",
-                "value": "5"
+                "key": "emb.session_part_number",
+                "value": "27"
+              },
+              {
+                "key": "emb.user_session_part_index",
+                "value": "27"
+              },
+              {
+                "key": "emb.user_session_start_ts",
+                "value": "1796133793728869888"
+              },
+              {
+                "key": "emb.user_session_max_duration_seconds",
+                "value": "43200"
+              },
+              {
+                "key": "emb.user_session_inactivity_timeout_seconds",
+                "value": "1800"
               }
             ],
-            "trace_id": "e3ee1fad024f0a33b48730d9d600a919",
-            "span_id": "ecda00f518fe6ff8"
+            "start_time_unix_nano": 1796134013754011100
           },
           {
-            "start_time_unix_nano": 1795697244987410200,
-            "status": "ok",
+            "status": "unset",
+            "trace_id": "90f892e6ae7495e27a94de654988576f",
+            "end_time_unix_nano": 1796134015078933000,
             "links": [],
-            "events": [],
-            "end_time_unix_nano": 1795697246315463200,
             "name": "log",
+            "span_id": "aa1dfc7d9f26b352",
+            "events": [],
             "attributes": [
-              {
-                "value": "inactive",
-                "key": "view.state.end"
-              },
               {
                 "value": "ux.view",
                 "key": "emb.type"
-              },
-              {
-                "value": "654321",
-                "key": "test.attr"
               },
               {
                 "value": "false",
                 "key": "view.launch"
               },
               {
-                "value": "@react-navigation/native",
-                "key": "package"
-              },
-              {
-                "value": "083A3912A8684A358E66353E7E930139",
-                "key": "session.id"
+                "value": "inactive",
+                "key": "view.state.end"
               },
               {
                 "value": "log",
                 "key": "view.name"
+              },
+              {
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "session.id"
+              },
+              {
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC",
+                "key": "emb.user_session_id"
+              },
+              {
+                "value": "6A47D45E2CDF4CC2A26368AFA674F868",
+                "key": "emb.session_part_id"
+              },
+              {
+                "value": "654321",
+                "key": "test.attr"
+              },
+              {
+                "value": "@react-navigation/native",
+                "key": "package"
               }
             ],
-            "trace_id": "63d4d4d78331c0cab55f392a5f9c6252",
-            "span_id": "cd8993003d87ac26"
+            "start_time_unix_nano": 1796134013754292000
           }
-        ],
-        "span_snapshots": []
+        ]
       },
-      "type": "spans",
-      "resource": {
-        "device_manufacturer": "Apple",
-        "screen_resolution": null,
-        "disk_total_capacity": 1995165736960,
-        "hosted_platform_version": "0.87.0",
-        "process_identifier": "871F87BF79F3477DACB6FD0F8626DFC3",
-        "react_native_bundle_id": "8f7b3c55c8baf47ddb49da304e150c6e",
-        "sdk_platform": "ios",
-        "device_model": "arm64",
-        "sdk_version": "6.23.0",
-        "launch_count": null,
-        "os_version": "27.2",
-        "environment": "dev",
-        "os_build": "25G342",
-        "device_architecture": "arm64e",
-        "app_framework": 2,
-        "environment_detail": "si",
-        "os_alternate_type": "iOS",
-        "build": "1",
-        "process_pre_warm": false,
-        "os_type": "darwin",
-        "process_start_time": 1795697210208316200,
-        "app_version": "1.0",
-        "os_name": "ios",
-        "hosted_sdk_version": "7.3.0",
-        "build_id": "FFF36D1625A336BF8924CB35ED24B25D",
-        "jailbroken": false,
-        "app_bundle_id": "io.embrace.rn87"
-      },
+      "version": "1.0",
       "metadata": {
         "personas": []
       },
-      "version": "1.0"
+      "resource": {
+        "disk_total_capacity": 1995165736960,
+        "os_build": "25G342",
+        "sdk_version": "7.2.0",
+        "app_framework": 2,
+        "process_pre_warm": false,
+        "hosted_sdk_version": "7.3.0",
+        "device_architecture": "arm64e",
+        "app_version": "1.0",
+        "hosted_platform_version": "0.87.0",
+        "os_name": "ios",
+        "service.version": "1.0",
+        "app_bundle_id": "io.embrace.rn87",
+        "os_type": "darwin",
+        "device_model": "arm64",
+        "react_native_bundle_id": "a5a8aa66ede1bf81d97ff1bdd22028a8",
+        "os_version": "27.2",
+        "service.name": "io.embrace.rn87:rn87",
+        "sdk_platform": "ios",
+        "launch_count": null,
+        "telemetry.sdk.language": "swift",
+        "screen_resolution": null,
+        "build_id": "72CF9D0000E23A1185D628C773B3191E",
+        "device_manufacturer": "Apple",
+        "jailbroken": false,
+        "environment_detail": "si",
+        "os_alternate_type": "iOS",
+        "build": "1",
+        "environment": "dev",
+        "process_identifier": "3B0416FF98A84E6FA48457BC49460596",
+        "process_start_time": 1796133868521055000
+      },
+      "type": "spans"
     }
   ],
   "logs": [
     {
-      "metadata": {
-        "personas": []
-      },
-      "type": "logs",
-      "resource": {
-        "environment_detail": "si",
-        "device_architecture": "arm64e",
-        "os_build": "25G342",
-        "app_bundle_id": "io.embrace.rn87",
-        "screen_resolution": null,
-        "os_alternate_type": "iOS",
-        "build_id": "FFF36D1625A336BF8924CB35ED24B25D",
-        "device_model": "arm64",
-        "disk_total_capacity": 1995165736960,
-        "launch_count": null,
-        "os_name": "ios",
-        "sdk_platform": "ios",
-        "build": "1",
-        "os_type": "darwin",
-        "sdk_version": "6.23.0",
-        "environment": "dev",
-        "app_version": "1.0",
-        "react_native_bundle_id": "8f7b3c55c8baf47ddb49da304e150c6e",
-        "jailbroken": false,
-        "hosted_platform_version": "0.87.0",
-        "process_identifier": "871F87BF79F3477DACB6FD0F8626DFC3",
-        "process_start_time": 1795697210208316200,
-        "app_framework": 2,
-        "os_version": "27.2",
-        "device_manufacturer": "Apple",
-        "process_pre_warm": false,
-        "hosted_sdk_version": "7.3.0"
-      },
       "data": {
         "logs": [
           {
-            "body": "Upssssssss",
-            "severity_number": 17,
-            "time_unix_nano": "1795697246094139136",
             "severity_text": "ERROR",
+            "time_unix_nano": "1796134014855021056",
+            "severity_number": 17,
+            "body": "Upssssssss",
             "attributes": [
-              {
-                "key": "emb.state",
-                "value": "foreground"
-              },
-              {
-                "key": "session.id",
-                "value": "083A3912A8684A358E66353E7E930139"
-              },
-              {
-                "key": "emb.stacktrace.rn",
-                "value": "\n    at SubErrorComponent2 (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67482:24)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at SubErrorComponent1 (<anonymous>)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at ErrorComponent (<anonymous>)\n    at EmbraceErrorBoundary (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:63426:22)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at LogTestingScreen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67491:51)\n    at StaticContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:52629:17)\n    at EnsureSingleNavigator (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48235:3)\n    at SceneView (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:52495:3)\n    at NavigationProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48642:3)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at Animated(View) (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:31965:29)\n    at Background (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:54195:3)\n    at Screen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:58366:67)\n    at RNSScreen (<anonymous>)\n    at Animated(Anonymous) (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:31965:29)\n    at Suspender (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60557:3)\n    at Suspense (<anonymous>)\n    at Freeze (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60568:3)\n    at DelayedFreeze (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60521:3)\n    at InnerScreen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60297:41)\n    at anonymous (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60489:50)\n    at MaybeScreen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59314:3)\n    at TabScene (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59089:42)\n    at RNSScreenNavigationContainer (<anonymous>)\n    at ScreenContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:61067:31)\n    at MaybeScreenContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59299:30)\n    at RNCSafeAreaProvider (<anonymous>)\n    at SafeAreaProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:56722:3)\n    at FrameSizeProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:57095:3)\n    at SafeAreaProviderCompat (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:58309:3)\n    at BottomTabView (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:58911:30)\n    at PreventRemoveProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48711:3)\n    at NavigationStateListenerProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48492:3)\n    at BottomTabNavigator (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:62350:3)\n    at anonymous (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67398:51)\n    at anonymous (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67058:27)\n    at ThemeProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48272:3)\n    at EnsureSingleNavigator (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48235:3)\n    at BaseNavigationContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:45878:97)\n    at NavigationContainerInner (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:52961:3)\n    at EmbraceReactNativeTestHarness (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:44576:88)\n    at App (<anonymous>)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at AppContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:24168:22)"
-              },
               {
                 "key": "emb.type",
                 "value": "sys.log"
               },
               {
+                "key": "emb.stacktrace.rn",
+                "value": "\n    at SubErrorComponent2 (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67411:24)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at SubErrorComponent1 (<anonymous>)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at ErrorComponent (<anonymous>)\n    at EmbraceErrorBoundary (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:63355:22)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at LogTestingScreen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67420:51)\n    at StaticContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:52638:17)\n    at EnsureSingleNavigator (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48244:3)\n    at SceneView (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:52504:3)\n    at NavigationProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48651:3)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at Animated(View) (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:31974:29)\n    at Background (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:54204:3)\n    at Screen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:58375:67)\n    at RNSScreen (<anonymous>)\n    at Animated(Anonymous) (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:31974:29)\n    at Suspender (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60566:3)\n    at Suspense (<anonymous>)\n    at Freeze (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60577:3)\n    at DelayedFreeze (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60530:3)\n    at InnerScreen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60306:41)\n    at anonymous (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:60498:50)\n    at MaybeScreen (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59323:3)\n    at TabScene (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59098:42)\n    at RNSScreenNavigationContainer (<anonymous>)\n    at ScreenContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:61076:31)\n    at MaybeScreenContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:59308:30)\n    at RNCSafeAreaProvider (<anonymous>)\n    at SafeAreaProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:56731:3)\n    at FrameSizeProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:57104:3)\n    at SafeAreaProviderCompat (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:58318:3)\n    at BottomTabView (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:58920:30)\n    at PreventRemoveProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48720:3)\n    at NavigationStateListenerProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48501:3)\n    at BottomTabNavigator (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:62359:3)\n    at anonymous (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:67327:51)\n    at anonymous (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:66987:27)\n    at ThemeProvider (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48281:3)\n    at EnsureSingleNavigator (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:48244:3)\n    at BaseNavigationContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:45887:97)\n    at NavigationContainerInner (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:52970:3)\n    at EmbraceReactNativeTestHarness (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:44585:88)\n    at App (<anonymous>)\n    at RCTView (<anonymous>)\n    at View_withRef (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:5312:47)\n    at AppContainer (/tmp/rn-apps/rn87/ios/build/Build/Products/Release-iphonesimulator/main.jsbundle:24177:22)"
+              },
+              {
+                "key": "emb.state",
+                "value": "foreground"
+              },
+              {
+                "key": "emb.user_session_id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "session.id",
+                "value": "ECF5AF18BF3140D48199DCDA09DB0EDC"
+              },
+              {
+                "key": "emb.session_part_id",
+                "value": "6A47D45E2CDF4CC2A26368AFA674F868"
+              },
+              {
                 "key": "log.record.uid",
-                "value": "F2D8B373BCBB40B5AB218428F5CCF15C"
+                "value": "1D1DA593B3D8444D8BB6FCC2B3287DF9"
               }
             ]
           }
         ]
       },
-      "version": "1.0"
+      "version": "1.0",
+      "metadata": {
+        "personas": []
+      },
+      "type": "logs",
+      "resource": {
+        "device_architecture": "arm64e",
+        "os_alternate_type": "iOS",
+        "app_bundle_id": "io.embrace.rn87",
+        "build": "1",
+        "react_native_bundle_id": "a5a8aa66ede1bf81d97ff1bdd22028a8",
+        "launch_count": null,
+        "device_manufacturer": "Apple",
+        "app_framework": 2,
+        "environment": "dev",
+        "environment_detail": "si",
+        "service.name": "io.embrace.rn87:rn87",
+        "hosted_platform_version": "0.87.0",
+        "process_pre_warm": false,
+        "service.version": "1.0",
+        "os_type": "darwin",
+        "os_build": "25G342",
+        "screen_resolution": null,
+        "sdk_version": "7.2.0",
+        "sdk_platform": "ios",
+        "app_version": "1.0",
+        "hosted_sdk_version": "7.3.0",
+        "os_name": "ios",
+        "os_version": "27.2",
+        "build_id": "72CF9D0000E23A1185D628C773B3191E",
+        "device_model": "arm64",
+        "disk_total_capacity": 1995165736960,
+        "process_identifier": "3B0416FF98A84E6FA48457BC49460596",
+        "jailbroken": false,
+        "telemetry.sdk.language": "swift",
+        "process_start_time": 1796133868521055000
+      }
     }
   ]
 }
