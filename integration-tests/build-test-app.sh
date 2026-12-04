@@ -48,10 +48,9 @@ if [[ $name == *"expo"* ]]; then
   is_expo=true
 fi
 
-# SPM only links against dynamic frameworks, static drops consumer-only Swift symbols
-if [ "${EMBRACE_USE_SPM:-}" = "1" ]; then
-  export USE_FRAMEWORKS=dynamic
-fi
+# The Embrace iOS SDK comes from SPM, which only links into dynamic frameworks: static linkage drops
+# consumer-only Swift symbols
+export USE_FRAMEWORKS=dynamic
 
 # RUNNER_TEMP is set by github runners: https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/store-information-in-variables#default-environment-variables
 # add a default in case we're not running in CI
@@ -130,7 +129,26 @@ else
     CODE_SIGNING_ALLOWED=NO
 
     echo "Building $name.ipa"
+    rm -rf Payload
     mv $name.xcarchive/Products/Applications Payload
+
+    # The app target has to embed the Embrace iOS SDK's package frameworks itself (see
+    # packages/core/ios/scripts/embrace_spm.rb). Without them a Release build crashes at launch, and only
+    # some of the test apps are run on a device, so check every archive here.
+    app_frameworks=$(echo Payload/*.app/Frameworks)
+    if ! ls -d "$app_frameworks"/EmbraceIO*.framework > /dev/null 2>&1; then
+      echo "error: $name.ipa doesn't embed the EmbraceIO framework. Embedded frameworks:"
+      ls "$app_frameworks"
+      exit 1
+    fi
+    # The App Store rejects a framework that nests other frameworks
+    nested=$(find "$app_frameworks" -mindepth 2 -maxdepth 2 -name Frameworks -type d)
+    if [ -n "$nested" ]; then
+      echo "error: $name.ipa has frameworks nested inside frameworks:"
+      echo "$nested"
+      exit 1
+    fi
+
     zip -r $name.ipa Payload
   fi
 fi
