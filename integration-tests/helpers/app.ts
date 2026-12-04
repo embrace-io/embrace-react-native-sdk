@@ -4,7 +4,7 @@ import {driver} from "@wdio/globals";
 // where the tap starts work the app has to finish before the next step: a screen transition, or
 // a bridge call that would otherwise race the session flush.
 const tap = async (label: string, waitMs = 0) => {
-  const element = driver.$(`~${label}`);
+  const element = driver.$(isWix() && driver.isAndroid ? wixAndroidSelector(label) : `~${label}`);
   await element.waitForDisplayed();
   await element.click();
 
@@ -59,5 +59,13 @@ const relaunchAppAfterCrash = async () => {
 const isExpo = (): boolean => appId().includes("expo");
 
 const isWix = (): boolean => appId().includes("wix");
+
+// On Android, react-native-navigation applies a bottom tab's testID as a View tag, which Appium
+// cannot see, and the tab's content-desc is built from its title instead, e.g. "selected, LOG
+// TESTING, tab, 1 out of 5". The Wix harness titles its tabs with the labels the specs tap, so
+// this matches the label exactly (any other element) or as a whole part of a tab's description.
+const wixAndroidSelector = (label: string): string =>
+  `//*[@content-desc="${label}" or starts-with(@content-desc, "${label}, ") or ` +
+  `contains(@content-desc, ", ${label}, ")]`;
 
 export {tap, endSession, relaunchAppAfterCrash, isExpo, isWix};

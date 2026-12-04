@@ -108,6 +108,11 @@ const registerWixScreens = () => {
   });
 };
 
+// The tab's title doubles as its label for the specs: on iOS they find the tab by its testID, but
+// on Android react-native-navigation only applies the testID as a View tag, which Appium cannot
+// see, and builds the tab's content-desc from its title.
+const wixBottomTab = (label: string) => ({text: label, testID: label});
+
 const configureWixScreenOptions = () => {
   // @ts-ignore
   LogTestingScreen.options = {
@@ -116,10 +121,7 @@ const configureWixScreenOptions = () => {
         text: "Home",
       },
     },
-    bottomTab: {
-      text: "Home",
-      testID: "LOG TESTING",
-    },
+    bottomTab: wixBottomTab("LOG TESTING"),
   };
 
   // @ts-ignore
@@ -129,10 +131,7 @@ const configureWixScreenOptions = () => {
         text: "Span",
       },
     },
-    bottomTab: {
-      text: "Span",
-      testID: "SPAN TESTING",
-    },
+    bottomTab: wixBottomTab("SPAN TESTING"),
   };
 
   // @ts-ignore
@@ -142,10 +141,7 @@ const configureWixScreenOptions = () => {
         text: "Redux",
       },
     },
-    bottomTab: {
-      text: "Redux",
-      testID: "REDUX TESTING",
-    },
+    bottomTab: wixBottomTab("REDUX TESTING"),
   };
 
   // @ts-ignore
@@ -155,10 +151,7 @@ const configureWixScreenOptions = () => {
         text: "Network",
       },
     },
-    bottomTab: {
-      text: "Network",
-      testID: "NETWORK TESTING",
-    },
+    bottomTab: wixBottomTab("NETWORK TESTING"),
   };
 
   // @ts-ignore
@@ -168,10 +161,7 @@ const configureWixScreenOptions = () => {
         text: "User",
       },
     },
-    bottomTab: {
-      text: "User",
-      testID: "USER TESTING",
-    },
+    bottomTab: wixBottomTab("USER TESTING"),
   };
 };
 
