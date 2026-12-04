@@ -54,7 +54,7 @@ const relaunchAppAfterCrash = async () => {
   await new Promise(resolve => setTimeout(resolve, 5000));
 };
 
-// Every expo fixture is named for it, e.g. "io.embrace.expo51" — the same substring match
+// Every expo fixture is named for it, e.g. "io.embrace.expo53" — the same substring match
 // build-test-app.sh uses to pick the expo path.
 const isExpo = (): boolean => appId().includes("expo");
 
