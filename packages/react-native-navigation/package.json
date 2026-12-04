@@ -19,7 +19,7 @@
   },
   "peerDependencies": {
     "@react-navigation/native": "*",
-    "react-native": ">=0.56.0",
+    "react-native": ">=0.75.0",
     "react-native-navigation": "*"
   },
   "peerDependenciesMeta": {
