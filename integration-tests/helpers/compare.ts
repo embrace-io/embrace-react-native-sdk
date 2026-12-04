@@ -59,6 +59,11 @@ const VOLATILE_ATTR_NAMESPACES = [
   "emb.usage.", // per-API call counters: which keys appear, and their counts, both vary
 ];
 
+// Attribute keys the SDK sets only on some devices: neither a missing nor an unexpected key fails, and the
+// value is compared when both sides have it.
+// emb.startup_launch_reason: Android sets it only on Android 15 and above.
+const OPTIONAL_ATTR_KEYS = new Set(["emb.startup_launch_reason"]);
+
 const isVolatileKey = (key: string): boolean =>
   VOLATILE_ATTR_KEYS.has(key) ||
   VOLATILE_ATTR_NAMESPACES.some(prefix => key.startsWith(prefix));
@@ -91,13 +96,15 @@ export const compareAttributes = (
         errors.push(`missing volatile attribute "${key}"`);
       }
     } else if (!actualMap.has(key)) {
-      errors.push(`missing attribute "${key}"`);
+      if (!OPTIONAL_ATTR_KEYS.has(key)) {
+        errors.push(`missing attribute "${key}"`);
+      }
     } else if (actualMap.get(key) !== value) {
       errors.push(`attribute "${key}" expected "${value}", got "${actualMap.get(key)}"`);
     }
   }
   for (const key of actualMap.keys()) {
-    if (!expectedMap.has(key)) {
+    if (!expectedMap.has(key) && !OPTIONAL_ATTR_KEYS.has(key)) {
       errors.push(`unexpected attribute "${key}"`);
     }
   }
