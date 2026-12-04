@@ -216,11 +216,20 @@
     const appJSONPath = `${appPath}/app.json`;
     const appJSONConfig = JSON.parse(fs.readFileSync(appJSONPath, "utf8"));
 
+    // The prebuild template names the plugin by its app.plugin.js path, so
+    // match either form and keep the name the app already uses.
+    const embracePluginNames = [
+      "@embrace-io/react-native",
+      "@embrace-io/react-native/lib/app.plugin.js",
+    ];
     const embracePluginIndex = appJSONConfig.expo.plugins.findIndex(
       plugin =>
-        plugin.length &&
-        plugin[0] === "@embrace-io/react-native",
+        Array.isArray(plugin) && embracePluginNames.includes(plugin[0]),
     );
+    const embracePluginName =
+      embracePluginIndex >= 0
+        ? appJSONConfig.expo.plugins[embracePluginIndex][0]
+        : embracePluginNames[0];
 
     // Remove the existing entry
     if (embracePluginIndex >= 0) {
@@ -229,7 +238,7 @@
 
     // Add the updated plugin entry
     appJSONConfig.expo.plugins.push([
-      "@embrace-io/react-native",
+      embracePluginName,
       {
         androidAppId: config.android_app_id,
         iOSAppId: config.ios_app_id,

@@ -1,6 +1,7 @@
 {
   "build": {
     "include": [
+      {"test-app": "expo53", "ios-mode": "cocoapods"},
       {"test-app": "rn87", "ios-mode": "spm"},
       {"test-app": "rn86", "ios-mode": "cocoapods"},
       {"test-app": "rn85", "ios-mode": "cocoapods"},
@@ -18,6 +19,7 @@
   },
   "test": {
     "include": [
+      {"test-app": "expo53", "ios-mode": "cocoapods"},
       {"test-app": "rn87", "ios-mode": "spm"},
       {"test-app": "rn82", "ios-mode": "cocoapods"},
       {"test-app": "rn76", "ios-mode": "cocoapods"},
