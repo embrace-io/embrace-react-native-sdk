@@ -200,13 +200,13 @@ You can run the same commands the workflow uses from your machine to debug issue
 app bundle to use for the test:
 
 ```bash
-./build-test-app.sh expo-rn74 android some-namespace-id
+./build-test-app.sh expo53 android some-namespace-id
 ```
 
 Then run the tests, make sure to set the required environment variables:
 
 ```bash
-BROWSERSTACK_USERNAME=user BROWSERSTACK_ACCESS_KEY=key BROWSERSTACK_APP_NAME=expo-rn74 BROWSERSTACK_PLATFORM=android MOCK_API_NAMESPACE=some-namespace-id npm run test-remote
+BROWSERSTACK_USERNAME=user BROWSERSTACK_ACCESS_KEY=key BROWSERSTACK_APP_NAME=expo53 BROWSERSTACK_PLATFORM=android MOCK_API_NAMESPACE=some-namespace-id npm run test-remote
 ```
 
 `MOCK_API_NAMESPACE` is the mock-api namespace the specs read payloads from, so it has to match the namespace the app
