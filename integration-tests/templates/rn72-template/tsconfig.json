@@ -1,9 +1,0 @@
-{
-  "extends": "@tsconfig/react-native/tsconfig.json",
-  "compilerOptions": {
-    "jsx": "react",
-    "strict": true,
-    "esModuleInterop": true,
-    "resolveJsonModule": true,
-  },
-}
