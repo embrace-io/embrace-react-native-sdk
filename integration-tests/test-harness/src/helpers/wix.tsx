@@ -1,56 +1,43 @@
 import * as React from "react";
 import {Navigation} from "react-native-navigation";
+import {embraceInitialized} from "../embrace";
 import {EmbraceWixTestHarness} from "../EmbraceWixTestHarness";
+import {EmbraceNotInitialized} from "../EmbraceNotInitialized";
 import {LogTestingScreen} from "../screens/LogTestingScreen";
-import {initialize, SDKConfig} from "@embrace-io/react-native";
 import {SpanTestingScreen} from "../screens/SpanTestingScreen";
 import {ReduxTestingScreen} from "../screens/ReduxTestingScreen";
 import {NetworkTestingScreen} from "../screens/NetworkTestingScreen";
 import {UserTestingScreen} from "../screens/UserTestingScreen";
 
-import {EmbraceNativeTracerProvider} from "@embrace-io/react-native";
-import {TracerProvider} from "@opentelemetry/api";
-
-const wixAppInit = async (sdkConfig: SDKConfig) => {
-  await initialize({
-    sdkConfig,
-    patch: "wix",
-    logLevel: "info",
-  });
-
-  let provider;
-  try {
-    provider = new EmbraceNativeTracerProvider();
-  } catch (e) {
-    console.log(
-      "Error creating `EmbraceNativeTracerProvider`. Will use global tracer provider instead",
-      e,
-    );
-  }
-
-  registerWixComponents(provider);
+// Importing "../embrace" initializes the SDK, which also registers the tracer provider the
+// navigation tracker uses, so the app's entry point only has to call this.
+const wixAppInit = () => {
+  registerWixComponents();
   registerWixScreens();
   configureWixScreenOptions();
   configureWixDefaultOptions();
 };
 
-const registerWixComponents = async (tracerProvider?: TracerProvider) => {
+const registerWixComponents = () => {
   Navigation.registerComponent(
-    "HomeScreen",
-    () => () => (
-      // entry point of app
-      <EmbraceWixTestHarness provider={tracerProvider}>
-        <LogTestingScreen />
-      </EmbraceWixTestHarness>
-    ),
+    "log",
+    () => () =>
+      embraceInitialized ? (
+        // entry point of app
+        <EmbraceWixTestHarness>
+          <LogTestingScreen />
+        </EmbraceWixTestHarness>
+      ) : (
+        <EmbraceNotInitialized />
+      ),
     () => LogTestingScreen, // Fallback into the LogTestingScreen (acting as 'home')
   );
 
   // rest of navigation
-  Navigation.registerComponent("SpanScreen", () => SpanTestingScreen);
-  Navigation.registerComponent("ReduxScreen", () => ReduxTestingScreen);
-  Navigation.registerComponent("NetworkScreen", () => NetworkTestingScreen);
-  Navigation.registerComponent("UserScreen", () => UserTestingScreen);
+  Navigation.registerComponent("span", () => SpanTestingScreen);
+  Navigation.registerComponent("redux", () => ReduxTestingScreen);
+  Navigation.registerComponent("network", () => NetworkTestingScreen);
+  Navigation.registerComponent("user", () => UserTestingScreen);
 };
 
 const registerWixScreens = () => {
@@ -64,7 +51,7 @@ const registerWixScreens = () => {
                 children: [
                   {
                     component: {
-                      name: "HomeScreen",
+                      name: "log",
                     },
                   },
                 ],
@@ -75,7 +62,7 @@ const registerWixScreens = () => {
                 children: [
                   {
                     component: {
-                      name: "SpanScreen",
+                      name: "span",
                     },
                   },
                 ],
@@ -86,7 +73,7 @@ const registerWixScreens = () => {
                 children: [
                   {
                     component: {
-                      name: "ReduxScreen",
+                      name: "redux",
                     },
                   },
                 ],
@@ -97,7 +84,7 @@ const registerWixScreens = () => {
                 children: [
                   {
                     component: {
-                      name: "NetworkScreen",
+                      name: "network",
                     },
                   },
                 ],
@@ -108,7 +95,7 @@ const registerWixScreens = () => {
                 children: [
                   {
                     component: {
-                      name: "UserScreen",
+                      name: "user",
                     },
                   },
                 ],
@@ -131,6 +118,7 @@ const configureWixScreenOptions = () => {
     },
     bottomTab: {
       text: "Home",
+      testID: "LOG TESTING",
     },
   };
 
@@ -143,6 +131,7 @@ const configureWixScreenOptions = () => {
     },
     bottomTab: {
       text: "Span",
+      testID: "SPAN TESTING",
     },
   };
 
@@ -155,6 +144,7 @@ const configureWixScreenOptions = () => {
     },
     bottomTab: {
       text: "Redux",
+      testID: "REDUX TESTING",
     },
   };
 
@@ -167,6 +157,7 @@ const configureWixScreenOptions = () => {
     },
     bottomTab: {
       text: "Network",
+      testID: "NETWORK TESTING",
     },
   };
 
@@ -179,6 +170,7 @@ const configureWixScreenOptions = () => {
     },
     bottomTab: {
       text: "User",
+      testID: "USER TESTING",
     },
   };
 };

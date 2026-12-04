@@ -58,4 +58,6 @@ const relaunchAppAfterCrash = async () => {
 // build-test-app.sh uses to pick the expo path.
 const isExpo = (): boolean => appId().includes("expo");
 
-export {tap, endSession, relaunchAppAfterCrash, isExpo};
+const isWix = (): boolean => appId().includes("wix");
+
+export {tap, endSession, relaunchAppAfterCrash, isExpo, isWix};

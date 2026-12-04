@@ -1,5 +1,5 @@
 import {driver} from "@wdio/globals";
-import {endSession, tap, isExpo} from "../helpers/app";
+import {endSession, tap, isExpo, isWix} from "../helpers/app";
 import {getPayloadSource} from "../helpers/payload_source";
 import {EmbraceSpanData} from "../typings/embrace";
 
@@ -14,7 +14,12 @@ const lastByStart = (spans: EmbraceSpanData[]) =>
 // In Expo router the initial route (log screen) is named "index"
 const logViewName = () => isExpo() ? "index" : "log";
 
-const navigationPackageName = () => isExpo() ? "expo-router" : "@react-navigation/native";
+const navigationPackageName = () => {
+  if (isExpo()) {
+    return "expo-router";
+  }
+  return isWix() ? "wix/react-native-navigation" : "@react-navigation/native";
+};
 
 describe("Navigation", () => {
   const payloadSource = getPayloadSource();
