@@ -45,7 +45,7 @@
   },
   "peerDependencies": {
     "@reduxjs/toolkit": "*",
-    "react-native": ">=0.56.0"
+    "react-native": ">=0.75.0"
   },
   "devDependencies": {
     "@opentelemetry/sdk-trace-base": "^1.25.1",

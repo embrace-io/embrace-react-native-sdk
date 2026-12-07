@@ -2505,7 +2505,7 @@ __metadata:
     typescript: "npm:^5.6.3"
   peerDependencies:
     "@react-navigation/native": "*"
-    react-native: ">=0.56.0"
+    react-native: ">=0.75.0"
     react-native-navigation: "*"
   peerDependenciesMeta:
     "@react-navigation/native":
@@ -2527,7 +2527,7 @@ __metadata:
     typescript: "npm:^5.6.3"
   peerDependencies:
     "@reduxjs/toolkit": "*"
-    react-native: ">=0.56.0"
+    react-native: ">=0.75.0"
   languageName: unknown
   linkType: soft
 
@@ -2542,8 +2542,8 @@ __metadata:
     typescript: "npm:^5.6.3"
     xcode: "npm:^4.0.0"
   peerDependencies:
-    expo: ">=47.0.0"
-    react-native: ">=0.56.0"
+    expo: ">=52.0.0"
+    react-native: ">=0.75.0"
   peerDependenciesMeta:
     expo:
       optional: true
