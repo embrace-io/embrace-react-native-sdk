@@ -1,4 +1,5 @@
 #import "AppDelegate.h"
+// expo52-Swift.h subclasses ModulesProvider, so with dynamic frameworks ExpoModulesCore's header has to come first
 #import "ExpoModulesCore-Swift.h"
 #import "expo52-Swift.h"
 
