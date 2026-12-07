@@ -21,6 +21,7 @@
   },
   "test": {
     "include": [
+      {"test-app": "expo58"},
       {"test-app": "expo52"},
       {"test-app": "rn87"},
       {"test-app": "rn82"},
