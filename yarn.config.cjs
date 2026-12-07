@@ -82,7 +82,7 @@ function enforceNoDualTypeDependencies({Yarn}) {
 function enforceReactNativePeerDependency({Yarn}) {
   for (const dependency of Yarn.dependencies({ident: "react-native"})) {
     if (dependency.type === "peerDependencies") {
-      dependency.update(">=0.56.0");
+      dependency.update(">=0.75.0");
     }
   }
 }

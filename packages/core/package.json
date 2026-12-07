@@ -9,8 +9,8 @@
     "xcode": "^4.0.0"
   },
   "peerDependencies": {
-    "expo": ">=47.0.0",
-    "react-native": ">=0.56.0"
+    "expo": ">=52.0.0",
+    "react-native": ">=0.75.0"
   },
   "peerDependenciesMeta": {
     "expo": {
