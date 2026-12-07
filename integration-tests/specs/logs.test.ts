@@ -1,4 +1,4 @@
-import {endSession, relaunchAppAfterCrash, tap} from "../helpers/app";
+import {crashesOnFatalJSError, endSession, relaunchAppAfterCrash, tap} from "../helpers/app";
 import {getAttribute} from "../helpers/normalize";
 import {getPayloadSource} from "../helpers/payload_source";
 import {currentPlatform} from "../helpers/platform";
@@ -95,7 +95,11 @@ describe("Logs", () => {
   // they have to relaunch the app, and that relaunch is a cold start for whatever runs after them.
   // The settle after the tap lets the dying process finish writing its report and exit, so the
   // relaunch is a cold start rather than a foreground.
-  it("records an unhandled JS exception thrown from an anonymous function", async () => {
+  it("records an unhandled JS exception thrown from an anonymous function", async function () {
+    if (!crashesOnFatalJSError()) {
+      this.skip();
+    }
+
     await tap("Anonymous Crash", 1000);
     await relaunchAppAfterCrash();
 
@@ -122,7 +126,11 @@ describe("Logs", () => {
     }
   });
 
-  it("records an unhandled JS exception thrown from a named function", async () => {
+  it("records an unhandled JS exception thrown from a named function", async function () {
+    if (!crashesOnFatalJSError()) {
+      this.skip();
+    }
+
     await tap("Crash", 1000);
     await relaunchAppAfterCrash();
 

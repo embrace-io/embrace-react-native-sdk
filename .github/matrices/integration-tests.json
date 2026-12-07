@@ -1,7 +1,7 @@
 {
   "build": {
     "include": [
-      {"test-app": "expo53"},
+      {"test-app": "expo52"},
       {"test-app": "rn87"},
       {"test-app": "rn86"},
       {"test-app": "rn85"},
@@ -19,7 +19,7 @@
   },
   "test": {
     "include": [
-      {"test-app": "expo53"},
+      {"test-app": "expo52"},
       {"test-app": "rn87"},
       {"test-app": "rn82"},
       {"test-app": "rn76"},

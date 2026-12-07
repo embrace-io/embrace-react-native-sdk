@@ -54,8 +54,12 @@ const relaunchAppAfterCrash = async () => {
   await new Promise(resolve => setTimeout(resolve, 5000));
 };
 
-// Every expo fixture is named for it, e.g. "io.embrace.expo53" — the same substring match
+// Every expo fixture is named for it, e.g. "io.embrace.expo52" — the same substring match
 // build-test-app.sh uses to pick the expo path.
 const isExpo = (): boolean => appId().includes("expo");
 
-export {tap, endSession, relaunchAppAfterCrash, isExpo};
+// Expo 52 on Android swallows fatal JS errors instead of crashing, so no crash report is sent.
+// Fixed in Expo 53: https://github.com/expo/expo/pull/37021
+const crashesOnFatalJSError = (): boolean => !(driver.isAndroid && appId() === "io.embrace.expo52");
+
+export {tap, endSession, relaunchAppAfterCrash, isExpo, crashesOnFatalJSError};
