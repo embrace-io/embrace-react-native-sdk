@@ -4,8 +4,6 @@
   "version": "1.0.0",
   "dependencies": {
     "@expo/ui": "57.0.26",
-    "@react-navigation/bottom-tabs": "^7.22.1",
-    "@react-navigation/native": "^7.5.3",
     "expo": "57.0.34",
     "expo-constants": "57.0.25",
     "expo-font": "57.0.4",
