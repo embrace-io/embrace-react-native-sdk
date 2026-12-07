@@ -111,7 +111,7 @@ module EmbraceSPM
 
     kind = static.first.build_as_static_framework? ? "a static framework" : "a static library"
     message = <<~MSG
-      [Embrace] #{POD_NAME} is being built as #{kind}, but the Embrace iOS SDK comes from Swift Package
+      #{POD_NAME} is being built as #{kind}, but the Embrace iOS SDK comes from Swift Package
       Manager and needs dynamic frameworks. Build with dynamic frameworks:
 
         - React Native: in ios/Podfile, `use_frameworks! :linkage => :dynamic`, or run
@@ -121,14 +121,14 @@ module EmbraceSPM
 
       Expo SDK 56 to 58.0.18 builds React Native's pods statically when precompiled modules are on, even
       with dynamic frameworks set. Upgrade to Expo 58.0.19 or later, or turn precompiled modules off.
-
-      Set #{SKIP_LINKAGE_CHECK}=1 to make this a warning if you are sure the build links correctly.
     MSG
 
+    # `warn` adds the [Embrace] prefix, and the hint only applies while the check still fails the install
     if ENV[SKIP_LINKAGE_CHECK] == "1"
       warn message
     else
-      raise Pod::Informative, message
+      raise Pod::Informative, "[Embrace] #{message}\n" \
+        "Set #{SKIP_LINKAGE_CHECK}=1 to make this a warning if you are sure the build links correctly."
     end
   end
 
@@ -167,8 +167,9 @@ module EmbraceSPM
     end
   end
 
-  # SPM identifies a package by its URL's last path component, so the app may already reference the SDK
-  # without `.git`, with a trailing slash, or over SSH
+  # The app may already reference the SDK's repository under another spelling of its URL: without `.git`,
+  # with a trailing slash, in another case, or over SSH. Compare the owner and repository, so that
+  # reference is reused. A fork or mirror under another owner doesn't match, and gets this one beside it.
   def package_identity(url)
     url.to_s.strip.downcase.sub(%r{/+\z}, "").sub(/\.git\z/, "").split(%r{[/:]}).last(2).join("/")
   end
@@ -233,6 +234,16 @@ if defined?(Pod::Installer)
       private_method_defined?(:embrace_original_run_podfile_post_install_hooks)
 
     unless already_wrapped
+      # Checked before either method is touched: alias_method on a missing one raises a bare NameError
+      missing = [:run_podfile_post_install_hooks, :run_podfile_post_integrate_hooks].reject do |name|
+        method_defined?(name) || private_method_defined?(name)
+      end
+      unless missing.empty?
+        raise Pod::Informative, "[Embrace] Can't hook into CocoaPods #{Pod::VERSION} to install the Embrace iOS " \
+                                "SDK: Pod::Installer has no #{missing.join(' or ')}. This needs CocoaPods 1.10 " \
+                                "or later"
+      end
+
       alias_method :embrace_original_run_podfile_post_install_hooks, :run_podfile_post_install_hooks
       alias_method :embrace_original_run_podfile_post_integrate_hooks, :run_podfile_post_integrate_hooks
 
