@@ -2,6 +2,7 @@
   "build": {
     "include": [
       {"test-app": "expo58"},
+      {"test-app": "expo57"},
       {"test-app": "expo52"},
       {"test-app": "rn87"},
       {"test-app": "rn86"},
