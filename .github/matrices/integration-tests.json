@@ -1,8 +1,8 @@
 {
   "build": {
     "include": [
-      {"test-app": "expo58"},
-      {"test-app": "expo57"},
+      {"test-app": "expo58", "xcode": "27.2"},
+      {"test-app": "expo57", "xcode": "27.2"},
       {"test-app": "expo52"},
       {"test-app": "rn87"},
       {"test-app": "rn86"},
