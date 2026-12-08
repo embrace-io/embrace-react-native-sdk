@@ -15,6 +15,8 @@
     "@embrace-io/react-native": "*",
     "@embrace-io/react-native-navigation": "*",
     "@embrace-io/react-native-redux": "*",
+    "@react-navigation/bottom-tabs": "*",
+    "@react-navigation/native": "*",
     "@reduxjs/toolkit": "*",
     "expo-router": "*",
     "react": "*",
@@ -22,7 +24,16 @@
     "react-native-navigation": "*"
   },
   "peerDependenciesMeta": {
+    "@react-navigation/bottom-tabs": {
+      "optional": true
+    },
+    "@react-navigation/native": {
+      "optional": true
+    },
     "expo-router": {
+      "optional": true
+    },
+    "react-native-navigation": {
       "optional": true
     }
   },

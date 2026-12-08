@@ -25,7 +25,7 @@ export const EmbraceExpoTestHarness = () => {
         {/*
           NOTE: because expo router using a file-based navigation system the
           tabs can't be added here, if a new testing screen is added make sure
-          it is included in the app/(tabs)/ folder of the Expo templates (templates/expo53-template)
+          it is included in the app/(tabs)/ folder of the Expo templates (templates/expo52-template)
         */}
         <Stack.Screen name="(tabs)" options={{headerShown: false}} />
       </Stack>
