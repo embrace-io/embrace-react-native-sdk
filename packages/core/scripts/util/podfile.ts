@@ -39,8 +39,11 @@ const EMBRACE_BLOCKS = [
   LEGACY_KSCRASH_BLOCK,
 ];
 
-// A call to the helper that isn't the exact block above: re-indented, without its comment, or added by hand
-const POST_INSTALL_CALL_RE = /^[ \t]*embrace_post_install\b/m;
+// A call to the helper anywhere on a line before a comment starts, with or without parentheses. Tested once
+// the exact call block above is stripped, so a match is a call that block didn't cover: re-indented,
+// without its comment, on one line with `post_install do |installer|`, or added by hand. `(?!\.rb)`
+// skips the helper's own path in the require block.
+const POST_INSTALL_CALL_RE = /^[^#\n]*\bembrace_post_install\b(?!\.rb)/m;
 
 const removeEmbracePatches = (contents: string): string => {
   const stripped = EMBRACE_BLOCKS.filter(
