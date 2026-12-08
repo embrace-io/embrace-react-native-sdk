@@ -13,7 +13,7 @@ That `run` function will register `iosAppID`, `apiToken` and `iosProjectFolderNa
 The setup script for iOS includes:
 - `addEmbraceInitializerSwift`: Adds `EmbraceInitializer.swift` to the project which includes the code for setting up and starting the iOS SDK.
 - `iosInitializeEmbrace`: Patches the AppDelegate m|mm or swift to call the start method from `EmbraceInitializer.swift`.
-- `patchPodfile`: Patches the Podfile, adding the `embrace_post_install` hook that manages the Embrace SPM dependency.
+- `patchPodfile`: Removes any Embrace blocks an earlier version of the script added to the Podfile. The Embrace iOS SDK needs no Podfile changes: `RNEmbraceCore.podspec` adds it to the app target on every `pod install`. The script also reminds you that the app must be built with dynamic frameworks, which it leaves to you.
 - `patchXcodeBundlePhase`: Patches the `Bundle React Native code and images` created by React Native, adding a line to export the sourcemap to a desired path.
 - `addUploadBuildPhase`: Adds the `Upload Debug Symbols to Embrace` to the build phase.
 

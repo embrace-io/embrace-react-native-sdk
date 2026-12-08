@@ -10,6 +10,7 @@ To apply this in your project include the following in your `app.json`:
   "expo": {
     ...
     "plugins": [
+      ["expo-build-properties", {"ios": {"useFrameworks": "dynamic"}}],
       [
         "@embrace-io/react-native/lib/app.plugin.js",
         {
@@ -28,35 +29,12 @@ To apply this in your project include the following in your `app.json`:
 Refer to [EmbraceProps](./types.ts) for a description of the properties available to configure
 the plugin.
 
-## Sourcing the Embrace iOS SDK from SPM
+## iOS dynamic frameworks
 
-By default the Embrace iOS SDK is installed as a CocoaPods dependency. To source it from Swift Package Manager instead,
-set `iOSUseSPM` and add [expo-build-properties](https://docs.expo.dev/versions/latest/sdk/build-properties/) with
-`ios.useFrameworks: "dynamic"`:
-
-```json
-{
-  "expo": {
-    ...
-    "plugins": [
-      ["expo-build-properties", {"ios": {"useFrameworks": "dynamic"}}],
-      [
-        "@embrace-io/react-native/lib/app.plugin.js",
-        {
-          "androidAppId": "android123",
-          "apiToken": "apiToken456",
-          "iOSAppId": "ios789",
-          "iOSUseSPM": true
-        }
-      ],
-      ...
-    ],
-    ...
-  }
-}
-```
-
-SPM mode uses React Native's `spm_dependency` helper, which requires React Native >= 0.75 and `USE_FRAMEWORKS=dynamic`.
+The Embrace iOS SDK is installed through Swift Package Manager, which needs your app built with dynamic frameworks.
+The plugin doesn't set this for you, so add
+[expo-build-properties](https://docs.expo.dev/versions/latest/sdk/build-properties/) with
+`ios.useFrameworks: "dynamic"` as in the example above. `pod install` stops with an error without it.
 
 For more details and troubleshooting see [Adding the React Native Embrace SDK](https://embrace.io/docs/react-native/integration/add-embrace-sdk/)
 in our docs.

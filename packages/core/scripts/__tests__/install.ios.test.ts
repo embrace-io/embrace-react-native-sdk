@@ -247,8 +247,8 @@ describe("Install Script iOS", () => {
     expect(afterRemoval.toString()).toEqual(mockWithoutEmbrace.toString());
   });
 
-  test("Patch Podfile", async () => {
-    copyMock(`${MOCKS}/PodfileWithoutEmbrace`, `${TMP}/PatchPodfileEmbrace`);
+  test("Patch Podfile removes the v7 patches", async () => {
+    copyMock(`${MOCKS}/PodfileWithEmbraceV7`, `${TMP}/PatchPodfileEmbrace`);
 
     jest.mock("glob", () => ({
       sync: () => ["./packages/core/scripts/__tests__/tmp/PatchPodfileEmbrace"],
@@ -258,16 +258,41 @@ describe("Install Script iOS", () => {
 
     await runStep(patchPodfile);
 
-    const expected = fs.readFileSync(`${MOCKS}/PodfileWithEmbrace`).toString();
+    const expected = fs
+      .readFileSync(`${MOCKS}/PodfileWithoutEmbrace`)
+      .toString();
     expect(readTmp("PatchPodfileEmbrace")).toEqual(expected);
+    // The wizard leaves linkage to the app, so it says what the app needs instead
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining("use_frameworks! :linkage => :dynamic"),
+    );
 
-    // Re-running the wizard shouldn't duplicate any of it
+    // Re-running the wizard leaves the clean Podfile alone
     await runStep(patchPodfile);
 
     expect(readTmp("PatchPodfileEmbrace")).toEqual(expected);
   });
 
-  test("Patch Podfile that has nowhere to patch", async () => {
+  test("Patch Podfile adds nothing to a Podfile without Embrace", async () => {
+    copyMock(`${MOCKS}/PodfileWithoutEmbrace`, `${TMP}/PatchPodfileClean`);
+
+    jest.mock("glob", () => ({
+      sync: () => ["./packages/core/scripts/__tests__/tmp/PatchPodfileClean"],
+    }));
+
+    const {patchPodfile} = require("../setup/ios");
+
+    await runStep(patchPodfile);
+
+    expect(readTmp("PatchPodfileClean")).toEqual(
+      fs.readFileSync(`${MOCKS}/PodfileWithoutEmbrace`).toString(),
+    );
+    expect(console.log).not.toHaveBeenCalledWith(
+      expect.stringContaining("Removing the Embrace Podfile patches"),
+    );
+  });
+
+  test("Patch Podfile that has no post_install", async () => {
     const contents = "source 'https://cdn.cocoapods.org/'\n";
     writeTmp("PatchPodfileNoAnchors", contents);
 
@@ -281,10 +306,8 @@ describe("Install Script iOS", () => {
 
     await runStep(patchPodfile);
 
-    // The wizard reports and moves on rather than throwing, and leaves the Podfile alone
-    expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining("Could not patch the Podfile"),
-    );
+    // Nothing is inserted any more, so a Podfile without the anchors is not an error
+    expect(console.error).not.toHaveBeenCalled();
     expect(readTmp("PatchPodfileNoAnchors")).toEqual(contents);
   });
 

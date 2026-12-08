@@ -43,7 +43,7 @@ describe("Uninstall Script iOS", () => {
     .mockResolvedValueOnce(["t3st4", {name: "io.embrace.testapp"}]);
 
   test("Remove the Embrace patches from Podfile", async () => {
-    copyMock(`${MOCKS}/PodfileWithEmbrace`, `${TMP}/UnpatchPodfilePatches`);
+    copyMock(`${MOCKS}/PodfileWithEmbraceV7`, `${TMP}/UnpatchPodfilePatches`);
 
     jest.mock("glob", () => ({
       sync: () => [
@@ -55,7 +55,7 @@ describe("Uninstall Script iOS", () => {
 
     expect(await removeEmbraceLinkFromFile("podfilePatches")).toBe(true);
 
-    // Removal is an exact inverse of the install patches
+    // Removal is an exact inverse of the v7 install patches
     expect(readTmp("UnpatchPodfilePatches")).toEqual(
       fs.readFileSync(`${MOCKS}/PodfileWithoutEmbrace`).toString(),
     );
