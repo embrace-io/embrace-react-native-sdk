@@ -41,14 +41,22 @@ The ["Current Tags"](https://www.npmjs.com/package/react-native?activeTab=versio
 in NPM can help decide which specific patch version to pin the template to for a given minor version, there will generally
 be one that has been tagged with `0.minor-stable`.
 
-A similar approach can be done using Expo's cli for creating new apps:
+Expo templates start from `create-expo-app`'s default template for the SDK version, with its native folders generated:
 
 ```bash
-npx create-expo
+npx create-expo-app ProjectName --template default@sdk-58 --no-install
+cd ProjectName
+npm install
+npx expo prebuild --no-install
 ```
 
-Though note that in this case a version can't be passed as different releases of expo are tied to particular RN versions,
-instead you can run a different version of the `create-expo` package.
+Then replace the stock screens with the test harness tabs and add the Embrace setup, copying both from an existing Expo
+template. Each Expo template's README lists what it changes from the default template and why, including anything
+specific to that SDK version.
+
+When building a test app from a template, create it outside this repository (`build-test-app.sh` uses `/tmp/rn-apps`
+locally). Autolinking resolves packages by walking up from the app, so an app inside the repository can pick up
+packages from the repository's own `node_modules` and fail to build.
 
 ### Creating new apps from templates
 
@@ -200,13 +208,13 @@ You can run the same commands the workflow uses from your machine to debug issue
 app bundle to use for the test:
 
 ```bash
-./build-test-app.sh expo53 android some-namespace-id
+./build-test-app.sh expo52 android some-namespace-id
 ```
 
 Then run the tests, make sure to set the required environment variables:
 
 ```bash
-BROWSERSTACK_USERNAME=user BROWSERSTACK_ACCESS_KEY=key BROWSERSTACK_APP_NAME=expo53 BROWSERSTACK_PLATFORM=android MOCK_API_NAMESPACE=some-namespace-id npm run test-remote
+BROWSERSTACK_USERNAME=user BROWSERSTACK_ACCESS_KEY=key BROWSERSTACK_APP_NAME=expo52 BROWSERSTACK_PLATFORM=android MOCK_API_NAMESPACE=some-namespace-id npm run test-remote
 ```
 
 `MOCK_API_NAMESPACE` is the mock-api namespace the specs read payloads from, so it has to match the namespace the app

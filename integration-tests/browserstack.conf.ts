@@ -56,15 +56,15 @@ const androidCapabilities = [
 const iosCapabilities = [
   {
     "bstack:options": {
-      deviceName: "iPhone 16 Pro",
-      platformVersion: "18",
+      deviceName: "iPhone 17 Pro",
+      platformVersion: "26",
       platformName: "ios",
     },
   },
   {
     "bstack:options": {
-      deviceName: "iPhone 14",
-      platformVersion: "16",
+      deviceName: "iPhone 15",
+      platformVersion: "17",
       platformName: "ios",
     },
   },
