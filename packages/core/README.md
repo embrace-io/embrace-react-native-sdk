@@ -8,9 +8,11 @@ For additional info please refer to the [React Native Guide](https://embrace.io/
 
 # Requirements
 
-Only an Embrace App ID and an Embrace API Token.
-
-_If you need an App ID and API Token, [Go to our dashboard](https://dash.embrace.io/signup/) to create an account._
+- An Embrace App ID and an Embrace API Token. _If you need them, [go to our dashboard](https://dash.embrace.io/signup/)
+  to create an account._
+- React Native 0.75 or later. Expo apps need Expo 52 or later.
+- iOS apps must target iOS 15.0 or later and be built with dynamic frameworks, see
+  [iOS dynamic frameworks](#ios-dynamic-frameworks).
 
 # Integration
 
@@ -28,11 +30,14 @@ yarn:
 yarn add @embrace-io/react-native
 ```
 
-For iOS you will also need to install or update pods for the application:
+For iOS you will also need to install or update pods for the application, using dynamic frameworks:
 
 ```sh
-cd ios && pod install --repo-update
+cd ios && USE_FRAMEWORKS=dynamic pod install --repo-update
 ```
+
+This also adds the Embrace iOS SDK to your app through Swift Package Manager. No Embrace lines are needed in your
+Podfile.
 
 ## Native Setup
 
@@ -42,12 +47,15 @@ setup script, or applying them manually. Each options is described below.
 ### Using the Expo config plugin
 
 If you are using Expo's `prebuild` system to manage your native files you can make use of our config plugin. In your
-`app.json` configure the plugin with your Embrace application IDs and symbol upload API token:
+`app.json` configure the plugin with your Embrace application IDs and symbol upload API token, and add
+[expo-build-properties](https://docs.expo.dev/versions/latest/sdk/build-properties/) to build iOS with dynamic
+frameworks:
 
 ```json
     "plugins": [
         ...
-        
+
+        ["expo-build-properties", {"ios": {"useFrameworks": "dynamic"}}],
         [
             "@embrace-io/react-native/lib/app.plugin.js",
             {
@@ -59,10 +67,7 @@ If you are using Expo's `prebuild` system to manage your native files you can ma
     ],
 ```
 
-Refer to [EmbraceProps](./src/plugin//types.ts) for the full set properties available to configure the plugin.
-
-To source the Embrace iOS SDK from Swift Package Manager instead of CocoaPods, set the `iOSUseSPM` property. See
-[Sourcing the Embrace iOS SDK from SPM](#sourcing-the-embrace-ios-sdk-from-spm) below.
+Refer to [EmbraceProps](./src/plugin/types.ts) for the full set of properties available to configure the plugin.
 
 The next time you run `npx expo prebuild` the native Android and iOS files should be updated with the changes required
 by the Embrace SDK. Note that there are other customizations and advanced features of the SDK such as [OTLP Export](https://embrace.io/docs/react-native/features/otlp/#initializing-in-the-native-layer)
@@ -86,19 +91,15 @@ node node_modules/@embrace-io/react-native/lib/scripts/setup/installIos.js
 
 To apply the native setup manually refer to [this section of our guide](https://embrace.io/docs/react-native/integration/add-embrace-sdk/#native-setup) to add the native SDKs, then follow the steps to [start the Embrace SDK in the native side](https://embrace.io/docs/react-native/integration/session-reporting/#start-embrace-sdk-in-the-native-side).
 
-## Sourcing the Embrace iOS SDK from SPM
+## iOS dynamic frameworks
 
-By default the Embrace iOS SDK is installed as a CocoaPods dependency, but can be configured to source the iOS SDK from Swift Package Manager instead. SPM mode uses React Native's `spm_dependency` helper, which requires React Native >= 0.75 and `USE_FRAMEWORKS=dynamic`.
+The Embrace iOS SDK is installed through Swift Package Manager, which needs your app built with dynamic frameworks.
+`pod install` stops with an error if it isn't.
 
-If you are using the Expo config plugin, set the `iOSUseSPM` property and add
-[expo-build-properties](https://docs.expo.dev/versions/latest/sdk/build-properties/) with `ios.useFrameworks: "dynamic"`,
-see [the plugin's README](./src/plugin/README.md#sourcing-the-embrace-ios-sdk-from-spm) for a full example.
-
-Otherwise opt in when installing pods:
-
-```shell
-EMBRACE_USE_SPM=1 USE_FRAMEWORKS=dynamic pod install
-```
+- With the Expo config plugin, add `expo-build-properties` with `ios.useFrameworks: "dynamic"` as shown
+  [above](#using-the-expo-config-plugin).
+- Otherwise run `USE_FRAMEWORKS=dynamic pod install`, or add `use_frameworks! :linkage => :dynamic` to the app target
+  in your `ios/Podfile`.
 
 ## Initialize the Embrace SDK
 
