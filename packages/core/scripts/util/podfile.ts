@@ -39,19 +39,18 @@ const EMBRACE_BLOCKS = [
   LEGACY_KSCRASH_BLOCK,
 ];
 
-// A call to the helper anywhere on a line before a comment starts, with or without parentheses. Tested once
-// the exact call block above is stripped, so a match is a call that block didn't cover: re-indented,
-// without its comment, on one line with `post_install do |installer|`, or added by hand. `(?!\.rb)`
-// skips the helper's own path in the require block.
+// Finds any call to embrace_post_install still in the Podfile after stripping, such as one the user moved
+// or edited. If one is found, the require block has to stay (see removeEmbracePatches).
 const POST_INSTALL_CALL_RE = /^[^#\n]*\bembrace_post_install\b(?!\.rb)/m;
 
 const removeEmbracePatches = (contents: string): string => {
+  // Remove every v7 block except the require block, which is handled below
   const stripped = EMBRACE_BLOCKS.filter(
     block => block !== LEGACY_POST_INSTALL_REQUIRE_BLOCK,
   ).reduce((acc, block) => acc.replace(block, ""), contents);
 
-  // The require defines the helper, so it stays while any call does, or `pod install` fails with a
-  // NoMethodError. The shim tells the user at `pod install` that both can go.
+  // The require block defines embrace_post_install. Removing it while a call is still there would make
+  // `pod install` fail, so only remove it once no calls are left.
   return POST_INSTALL_CALL_RE.test(stripped)
     ? stripped
     : stripped.replace(LEGACY_POST_INSTALL_REQUIRE_BLOCK, "");
