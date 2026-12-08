@@ -38,6 +38,28 @@ target 'ProjectName' do
       # :ccache_enabled => true
     )
 
+    # Two React Native 0.82 pods use another pod without depending on it, so they fail to link as dynamic
+    # frameworks, which the Embrace iOS SDK's SPM package needs (fixed in 0.83 by
+    # facebook/react-native#53713). Link them by hand: pod => [the pod it uses, that pod's framework].
+    if ENV['USE_FRAMEWORKS']
+      targets = installer.pods_project.targets.to_h { |target| [target.name, target] }
+      {
+        'React-webperformancenativemodule' => ['React-cxxreact', 'cxxreact'],
+        'React-defaultsnativemodule' => ['React-featureflags', 'React_featureflags'],
+      }.each do |name, (dependency_name, framework)|
+        target = targets[name]
+        dependency = targets[dependency_name]
+        next if target.nil? || dependency.nil?
+
+        target.add_dependency(dependency)
+        target.build_configurations.each do |config|
+          config.build_settings['OTHER_LDFLAGS'] = "$(inherited) -framework #{framework}"
+          config.build_settings['FRAMEWORK_SEARCH_PATHS'] =
+            "$(inherited) \"${PODS_CONFIGURATION_BUILD_DIR}/#{dependency_name}\""
+        end
+      end
+    end
+
     # Adds/removes the app target's Embrace SPM dependencies based on the EMBRACE_USE_SPM flag
     embrace_post_install(installer)
   end
