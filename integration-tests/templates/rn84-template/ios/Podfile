@@ -21,6 +21,11 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
+# React Native 0.84's prebuilt core can't be imported as a module from dynamic frameworks, which the
+# Embrace iOS SDK's SPM package needs (fixed in 0.85 by facebook/react-native#54842). Build it from source.
+ENV['RCT_USE_PREBUILT_RNCORE'] ||= '0'
+ENV['RCT_USE_RN_DEP'] ||= '0'
+
 target 'ProjectName' do
   config = use_native_modules!
 
