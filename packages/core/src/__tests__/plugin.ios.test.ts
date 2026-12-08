@@ -21,6 +21,7 @@ const xcode = require("xcode");
 const mockWithXcodeProject = jest.fn();
 const mockWithAppDelegate = jest.fn();
 const mockWithDangerousMod = jest.fn();
+const mockAddWarningIOS = jest.fn();
 
 const setupTempPodfile = (contents: string) => {
   // the Podfile gets overwritten in place so write it to a tmp dir first
@@ -81,6 +82,10 @@ jest.mock("@expo/config-plugins", () => {
         (cfg: ExportedConfigWithProps) => ExportedConfigWithProps,
       ],
     ) => mockWithDangerousMod(props),
+    WarningAggregator: {
+      ...plugins.WarningAggregator,
+      addWarningIOS: (...args: unknown[]) => mockAddWarningIOS(...args),
+    },
   };
 });
 
@@ -401,8 +406,7 @@ try EmbraceIO.shared.start()
     });
   });
 
-  // The snippets every Podfile gets are covered by the shared transform in
-  // scripts/__tests__/util.podfile.test.ts. iOSUseSPM belongs to the plugin, so it is covered here.
+  // The blocks it strips are covered by the shared transform in scripts/__tests__/util.podfile.test.ts
   describe("withIosEmbracePodfile", () => {
     const runMod = async (tmp: string) => {
       expect(mockWithDangerousMod).toHaveBeenCalled();
@@ -414,11 +418,25 @@ try EmbraceIO.shared.start()
       );
     };
 
-    it("sources the SDK from CocoaPods by default", async () => {
-      const {tmp, podfilePath} = setupTempPodfile(
-        readMockFile("PodfileExpoWithoutEmbrace"),
+    it("adds nothing to a Podfile without Embrace", async () => {
+      const contents = readMockFile("PodfileExpoWithoutEmbrace");
+      const {tmp, podfilePath} = setupTempPodfile(contents);
+
+      withIosEmbracePodfile(
+        getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
+        embraceProps,
       );
-      const expected = readMockFile("PodfileExpoWithEmbrace");
+      await runMod(tmp);
+
+      expect(fs.readFileSync(podfilePath).toString()).toEqual(contents);
+      expect(mockAddWarningIOS).not.toHaveBeenCalled();
+    });
+
+    it("strips the v7 patches from a Podfile prebuild reuses", async () => {
+      const {tmp, podfilePath} = setupTempPodfile(
+        readMockFile("PodfileExpoWithEmbraceV7"),
+      );
+      const expected = readMockFile("PodfileExpoWithoutEmbrace");
 
       withIosEmbracePodfile(
         getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
@@ -434,28 +452,9 @@ try EmbraceIO.shared.start()
       expect(fs.readFileSync(podfilePath).toString()).toEqual(expected);
     });
 
-    it("sources the SDK from SPM when iOSUseSPM is set", async () => {
+    it("strips the v7 iOSUseSPM block", async () => {
       const {tmp, podfilePath} = setupTempPodfile(
-        readMockFile("PodfileExpoWithoutEmbrace"),
-      );
-      const expected = readMockFile("PodfileExpoWithEmbraceSPM");
-
-      withIosEmbracePodfile(
-        getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
-        {...embraceProps, iOSUseSPM: true},
-      );
-      await runMod(tmp);
-
-      expect(fs.readFileSync(podfilePath).toString()).toEqual(expected);
-
-      await runMod(tmp);
-
-      expect(fs.readFileSync(podfilePath).toString()).toEqual(expected);
-    });
-
-    it("reverts to CocoaPods when iOSUseSPM is turned off", async () => {
-      const {tmp, podfilePath} = setupTempPodfile(
-        readMockFile("PodfileExpoWithEmbraceSPM"),
+        readMockFile("PodfileExpoWithEmbraceSPMV7"),
       );
 
       withIosEmbracePodfile(
@@ -465,22 +464,70 @@ try EmbraceIO.shared.start()
       await runMod(tmp);
 
       expect(fs.readFileSync(podfilePath).toString()).toEqual(
-        readMockFile("PodfileExpoWithEmbrace"),
+        readMockFile("PodfileExpoWithoutEmbrace"),
       );
     });
 
-    it("fails loudly when the Podfile has nowhere to patch", async () => {
-      const {tmp} = setupTempPodfile("source 'https://cdn.cocoapods.org/'\n");
+    // iOSUseSPM is no longer part of EmbraceProps, but a v7 app.json can still pass it
+    const withIOSUseSPM = (iOSUseSPM: unknown) =>
+      ({...embraceProps, iOSUseSPM}) as EmbraceProps;
+
+    it("warns that a leftover iOSUseSPM: true is no longer needed", async () => {
+      const {tmp, podfilePath} = setupTempPodfile(
+        readMockFile("PodfileExpoWithEmbraceSPMV7"),
+      );
+
+      withIosEmbracePodfile(
+        getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
+        withIOSUseSPM(true),
+      );
+      await runMod(tmp);
+
+      expect(mockAddWarningIOS).toHaveBeenCalledTimes(1);
+      expect(mockAddWarningIOS).toHaveBeenCalledWith(
+        "@embrace-io/expo-config-plugin",
+        expect.stringContaining("iOSUseSPM is no longer needed"),
+        expect.any(String),
+      );
+      expect(fs.readFileSync(podfilePath).toString()).toEqual(
+        readMockFile("PodfileExpoWithoutEmbrace"),
+      );
+    });
+
+    it.each([false, "true"])(
+      "fails the iOS prebuild on a leftover iOSUseSPM: %p",
+      async iOSUseSPM => {
+        const contents = readMockFile("PodfileExpoWithEmbraceV7");
+        const {tmp, podfilePath} = setupTempPodfile(contents);
+
+        withIosEmbracePodfile(
+          getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
+          withIOSUseSPM(iOSUseSPM),
+        );
+
+        const [, modFunc] = mockWithDangerousMod.mock.lastCall[0];
+        await expect(
+          modFunc(
+            getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
+          ),
+        ).rejects.toThrow(
+          `iOSUseSPM: ${JSON.stringify(iOSUseSPM)} is no longer supported`,
+        );
+        expect(fs.readFileSync(podfilePath).toString()).toEqual(contents);
+      },
+    );
+
+    it("leaves a Podfile with no post_install alone", async () => {
+      const contents = "source 'https://cdn.cocoapods.org/'\n";
+      const {tmp, podfilePath} = setupTempPodfile(contents);
 
       withIosEmbracePodfile(
         getMockModConfig({platform: "ios", platformProjectRoot: tmp}),
         embraceProps,
       );
+      await runMod(tmp);
 
-      const [, modFunc] = mockWithDangerousMod.mock.lastCall[0];
-      await expect(
-        modFunc(getMockModConfig({platform: "ios", platformProjectRoot: tmp})),
-      ).rejects.toThrow("Could not patch the Podfile");
+      expect(fs.readFileSync(podfilePath).toString()).toEqual(contents);
     });
   });
 });

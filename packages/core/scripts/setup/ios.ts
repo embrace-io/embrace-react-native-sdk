@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- install steps match Wizard Step.run (Promise<any>) */
 import Wizard from "../util/wizard";
-import {applyEmbracePatches} from "../util/podfile";
+import {removeEmbracePatches} from "../util/podfile";
 import {
   BUNDLE_PHASE_REGEXP,
   EMBR_RUN_SCRIPT,
@@ -60,23 +60,29 @@ const iosInitializeEmbrace = {
     "https://embrace.io/docs/react-native/integration/add-embrace-sdk/?platform=ios#manually",
 };
 
+const DYNAMIC_FRAMEWORKS_NOTE =
+  "The Embrace iOS SDK comes from Swift Package Manager, which needs your app built with dynamic " +
+  "frameworks. If it isn't already, add `use_frameworks! :linkage => :dynamic` to the app target in " +
+  "ios/Podfile, or run `USE_FRAMEWORKS=dynamic pod install`. Otherwise `pod install` stops with an error.";
+
+// The Embrace iOS SDK needs no Podfile edit: RNEmbraceCore.podspec adds it to the app target on every
+// `pod install`. This only strips what earlier versions of the wizard added, and leaves linkage to the app.
 const patchPodfile = {
   name: "Update Podfile",
   run: async (_wizard: Wizard): Promise<any> => {
     return podfilePatchable().then(podfile => {
-      const original = podfile.contents;
-      const {contents, error} = applyEmbracePatches(original);
+      LOGGER.warn(DYNAMIC_FRAMEWORKS_NOTE);
 
-      if (error) {
-        LOGGER.error(error);
-        return;
-      }
+      const original = podfile.contents;
+      const contents = removeEmbracePatches(original);
 
       if (contents === original) {
-        LOGGER.warn("Already has the Embrace Podfile patches");
         return;
       }
 
+      LOGGER.log(
+        "Removing the Embrace Podfile patches from an earlier version, which are no longer needed",
+      );
       podfile.contents = contents;
 
       return podfile.patch();

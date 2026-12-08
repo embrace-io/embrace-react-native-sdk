@@ -11,12 +11,6 @@ const withEmbrace: ConfigPlugin<EmbraceProps> = (config, props) => {
     );
   }
 
-  if (props.iOSUseSPM !== undefined && typeof props.iOSUseSPM !== "boolean") {
-    throw new Error(
-      `Invalid options for Embrace Expo config plugin: iOSUseSPM must be a boolean, received ${typeof props.iOSUseSPM}`,
-    );
-  }
-
   return withPlugins(config, [
     [withIosEmbrace, props],
     [withAndroidEmbrace, props],

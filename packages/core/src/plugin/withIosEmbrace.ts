@@ -6,7 +6,7 @@ import {
   withDangerousMod,
 } from "@expo/config-plugins";
 
-import {applyEmbracePatches} from "../../scripts/util/podfile";
+import {removeEmbracePatches} from "../../scripts/util/podfile";
 
 import {
   addFile,
@@ -33,14 +33,36 @@ const embraceLegacyRunScriptPath = "EmbraceIO/run.sh";
 const embraceRunScriptPath =
   "${SRCROOT}/../node_modules/@embrace-io/react-native/ios/scripts/run.sh";
 
-// Pins the dependency manager in the Podfile so it doesn't depend on the shell environment reaching
-// `pod install`. `||=` leaves an explicit EMBRACE_USE_SPM in charge either way.
-const spmEnvBlock = `# Source the Embrace iOS SDK from SPM instead of CocoaPods.
-# SPM only links against dynamic frameworks, see https://embrace.io/docs/react-native/integration/add-embrace-sdk/
-ENV['EMBRACE_USE_SPM'] ||= '1'
+// v7's iOSUseSPM chose between the EmbraceIO CocoaPods pod and Swift Package Manager. SPM is the only
+// source now, so asking for it is redundant and asking for the pod can't be honoured. Checked from the
+// Podfile mod so it fails only an iOS prebuild, and runs once, where the config is evaluated many times.
+const checkRemovedIOSUseSPM = (props: EmbraceProps) => {
+  const {iOSUseSPM} = props as EmbraceProps & {iOSUseSPM?: unknown};
 
-`;
+  if (iOSUseSPM === undefined) {
+    return;
+  }
 
+  if (iOSUseSPM === true) {
+    WarningAggregator.addWarningIOS(
+      "@embrace-io/expo-config-plugin",
+      "iOSUseSPM is no longer needed: the Embrace iOS SDK always comes from Swift Package Manager. Remove it from the plugin's options.",
+      "https://embrace.io/docs/react-native/integration/add-embrace-sdk/",
+    );
+    return;
+  }
+
+  throw new Error(
+    `iOSUseSPM: ${JSON.stringify(iOSUseSPM)} is no longer supported by the Embrace Expo config plugin. ` +
+      "The Embrace iOS SDK now always comes from Swift Package Manager, and can no longer be installed as the " +
+      "EmbraceIO CocoaPods pod. Remove iOSUseSPM from the plugin's options, and build with dynamic frameworks: " +
+      'add the expo-build-properties plugin with `"ios": { "useFrameworks": "dynamic" }`.',
+  );
+};
+
+// The Embrace iOS SDK needs no Podfile edit: RNEmbraceCore.podspec adds it to the app target on every
+// `pod install`. Prebuild reuses an existing ios/ directory, so this strips what earlier versions of the
+// plugin added. Dynamic frameworks are left to expo-build-properties, which the app adds itself.
 const withIosEmbracePodfile: ConfigPlugin<EmbraceProps> = (
   expoConfig,
   props,
@@ -48,23 +70,14 @@ const withIosEmbracePodfile: ConfigPlugin<EmbraceProps> = (
   return withDangerousMod(expoConfig, [
     "ios",
     async config => {
+      checkRemovedIOSUseSPM(props);
+
       const podfilePath = path.join(
         config.modRequest.platformProjectRoot,
         "Podfile",
       );
       const original = fs.readFileSync(podfilePath, "utf8");
-
-      const patch = applyEmbracePatches(original);
-
-      if (patch.error) {
-        throw new Error(patch.error);
-      }
-
-      let contents = patch.contents.replace(spmEnvBlock, "");
-
-      if (props.iOSUseSPM) {
-        contents = spmEnvBlock + contents;
-      }
+      const contents = removeEmbracePatches(original);
 
       if (contents !== original) {
         fs.writeFileSync(podfilePath, contents);
