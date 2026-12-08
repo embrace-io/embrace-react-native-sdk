@@ -235,8 +235,8 @@ if defined?(Pod::Installer)
 
     unless already_wrapped
       # Checked before either method is touched: alias_method on a missing one raises a bare NameError
-      missing = [:run_podfile_post_install_hooks, :run_podfile_post_integrate_hooks].reject do |name|
-        method_defined?(name) || private_method_defined?(name)
+      missing = [:run_podfile_post_install_hooks, :run_podfile_post_integrate_hooks].reject do |method_sym|
+        method_defined?(method_sym) || private_method_defined?(method_sym)
       end
       unless missing.empty?
         raise Pod::Informative, "[Embrace] Can't hook into CocoaPods #{Pod::VERSION} to install the Embrace iOS " \
