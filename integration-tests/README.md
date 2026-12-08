@@ -127,7 +127,7 @@ iOS can be built and run in release mode by doing:
 # expo
 npx expo run:ios --configuration Release
 # react native
-pushd ios && pod install && popd
+pushd ios && USE_FRAMEWORKS=dynamic pod install && popd
 npx react-native run-ios --mode Release
 ```
 

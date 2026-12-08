@@ -1,11 +1,10 @@
 require "json"
+# Adds the Embrace iOS SDK to the app target and checks the setup on every `pod install`
+require_relative "ios/scripts/embrace_spm"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 embrace_ios_sdk_version = package["embrace"]["iosVersion"]
 otel_swift_version = package["embrace"]["otelSwiftVersion"]
-
-# Sourcing the Embrace iOS SDK from SPM is opt-in: EMBRACE_USE_SPM=1.
-embrace_use_spm = ENV['EMBRACE_USE_SPM'] == '1'
 
 Pod::Spec.new do |s|
   s.name = "RNEmbraceCore"
@@ -22,32 +21,32 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = '15.0'
   s.swift_version = '5.0'
 
-  if embrace_use_spm
-    unless respond_to?(:spm_dependency, true)
-      raise "EMBRACE_USE_SPM is set, but SPM support is not available. Please ensure you are using React Native 0.75 or later."
-    end
-
-    # Don't add OpenTelemetryApi even though core imports it. It's already inside OpenTelemetrySdk,
-    # and declaring it separately makes Xcode link a second copy into RNEmbraceCore.
-    spm_dependency(s,
-      url: 'https://github.com/embrace-io/embrace-apple-sdk.git',
-      requirement: {kind: 'exactVersion', version: embrace_ios_sdk_version},
-      products: ['EmbraceIO']
-    )
-
-    spm_dependency(s,
-      url: 'https://github.com/open-telemetry/opentelemetry-swift-core.git',
-      requirement: {kind: 'upToNextMajorVersion', minimumVersion: otel_swift_version},
-      products: ['OpenTelemetrySdk']
-    )
-
-    # Xcode 16+ Explicitly Built Modules can't resolve SPM package-framework modules via CocoaPods.
-    s.pod_target_xcconfig = {
-      'SWIFT_ENABLE_EXPLICIT_MODULES' => 'NO'
-    }
-  else
-    s.dependency 'EmbraceIO', embrace_ios_sdk_version
+  # The Embrace iOS SDK comes from Swift Package Manager, through React Native's spm_dependency helper
+  unless respond_to?(:spm_dependency, true)
+    raise "RNEmbraceCore needs React Native 0.75 or later, whose spm_dependency helper installs the Embrace iOS SDK."
   end
+  spm_options = EmbraceSPM.spm_dependency_options(method(:spm_dependency))
+
+  # Don't add OpenTelemetryApi even though core imports it. It's already inside OpenTelemetrySdk,
+  # and declaring it separately makes Xcode link a second copy into RNEmbraceCore.
+  spm_dependency(s,
+    url: EmbraceSPM::URL,
+    requirement: {kind: 'exactVersion', version: embrace_ios_sdk_version},
+    products: [EmbraceSPM::PRODUCT],
+    **spm_options
+  )
+
+  spm_dependency(s,
+    url: 'https://github.com/open-telemetry/opentelemetry-swift-core.git',
+    requirement: {kind: 'upToNextMajorVersion', minimumVersion: otel_swift_version},
+    products: ['OpenTelemetrySdk'],
+    **spm_options
+  )
+
+  # Xcode 16+ Explicitly Built Modules can't resolve SPM package-framework modules via CocoaPods.
+  s.pod_target_xcconfig = {
+    'SWIFT_ENABLE_EXPLICIT_MODULES' => 'NO'
+  }
 
   # RN's helper adds the React Native dependencies and the New Architecture settings.
   install_modules_dependencies(s)
