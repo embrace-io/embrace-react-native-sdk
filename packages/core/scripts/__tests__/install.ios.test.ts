@@ -356,6 +356,22 @@ describe("Install Script iOS", () => {
       expect(readFile(PROJECT)).not.toContain("SWIFT_OBJC_BRIDGING_HEADER");
     });
 
+    test("iosInitializeEmbrace makes the return explicit when a Swift AppDelegate implicitly returns true", async () => {
+      setUpApp({project: "noEmbrace"});
+      fs.copyFileSync(
+        `${MOCKS}/AppDelegateImplicitReturnWithoutEmbrace.swift`,
+        `${APP_FOLDER}/AppDelegate.swift`,
+      );
+      answerWizard();
+
+      const {iosInitializeEmbrace} = requireSetupIos();
+
+      expect(await runStep(iosInitializeEmbrace)).toEqual([true]);
+      expect(readFile(`${APP_FOLDER}/AppDelegate.swift`)).toEqual(
+        readFile(`${MOCKS}/AppDelegateImplicitReturnWithEmbrace.swift`),
+      );
+    });
+
     test("iosInitializeEmbrace reports when there is no AppDelegate to patch", async () => {
       setUpApp({project: "noEmbrace"});
       answerWizard();

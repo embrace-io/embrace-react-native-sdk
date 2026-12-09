@@ -25,6 +25,9 @@ import {
 
 export const EMBRACE_INIT_SWIFT = "EmbraceInitializer.start()";
 
+const SWIFT_IMPLICIT_RETURN_TRUE =
+  /(func\s+application\(\s*_\s*[^{}]*didFinishLaunchingWithOptions[^{}]*\{\s*)true(\s*\})/;
+
 export const EMBRACE_IMPORT_JAVA =
   "import io.embrace.android.embracesdk.Embrace;";
 
@@ -189,6 +192,13 @@ const patch = (
 
   if (!file) {
     return LOGGER.warn("The file to be patched not found");
+  }
+
+  if (language === "swift") {
+    file.contents = file.contents.replace(
+      SWIFT_IMPLICIT_RETURN_TRUE,
+      "$1return true$2",
+    );
   }
 
   const result = textsToAdd.map(item => {
