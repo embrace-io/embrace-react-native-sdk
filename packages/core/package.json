@@ -1,6 +1,6 @@
 {
   "name": "@embrace-io/react-native",
-  "version": "7.3.0",
+  "version": "8.0.0",
   "description": "A React Native wrapper for the Embrace SDK",
   "dependencies": {
     "@opentelemetry/api": "^1.9.0",
