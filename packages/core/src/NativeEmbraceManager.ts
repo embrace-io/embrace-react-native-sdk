@@ -4,6 +4,8 @@ import {TurboModuleRegistry} from "react-native";
 
 export interface Spec extends TurboModule {
   initializeReactNativeSDK(config: Object): boolean;
+  // Synchronous: returning an object rather than a Promise makes it run inline on the JS thread
+  getClockAnchor(): {nativeNowMs: number};
   setJavaScriptBundlePath(path: string): Promise<boolean>;
   setJavaScriptPatchNumber(patch: string): Promise<boolean>;
 

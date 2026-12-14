@@ -44,6 +44,11 @@ RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSNumber *, initializeReactNativeSDK:(NSDict
   return @([self.impl initializeReactNativeSDK:config]);
 }
 
+RCT_EXPORT_SYNCHRONOUS_TYPED_METHOD(NSDictionary *, getClockAnchor)
+{
+  return [self.impl getClockAnchor];
+}
+
 RCT_EXPORT_METHOD(setJavaScriptBundlePath:(NSString *)path
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)

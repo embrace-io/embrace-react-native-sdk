@@ -276,6 +276,16 @@ class EmbraceManagerTests: XCTestCase {
         ])))
     }
 
+    func testGetClockAnchorReadsTheSameClockAsDate() throws {
+        let before = Date().timeIntervalSince1970 * 1000
+        let anchor = module.getClockAnchor()
+        let after = Date().timeIntervalSince1970 * 1000
+
+        let nativeNowMs = try XCTUnwrap(anchor["nativeNowMs"] as? Double)
+        XCTAssertGreaterThanOrEqual(nativeNowMs, before)
+        XCTAssertLessThanOrEqual(nativeNowMs, after)
+    }
+
     func testLogHandledError() async throws {
         module.logHandledError("my handled error", stacktrace: "stacktrace as string", properties: NSDictionary(), resolver: promise.resolve, rejecter: promise.reject)
 

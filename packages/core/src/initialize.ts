@@ -4,6 +4,7 @@ import * as embracePackage from "../package.json";
 
 import {enableOrientationTracking} from "./utils/orientation";
 import {enableUnhandledRejectionTracking} from "./utils/error";
+import {clock} from "./utils/clock";
 import {EmbraceLoggerLevel, logger} from "./utils/EmbraceLogger";
 import {EmbraceNativeTracerProviderConfig} from "./tracerProvider/types";
 import {registerTracerProvider} from "./tracerProvider/register";
@@ -75,6 +76,9 @@ const initialize = ({
   }
 
   initialized = true;
+
+  // As close to native initialization as possible, before anything else in JS can stamp a time
+  clock.init();
 
   if (ErrorUtils) {
     ErrorUtils.setGlobalHandler(

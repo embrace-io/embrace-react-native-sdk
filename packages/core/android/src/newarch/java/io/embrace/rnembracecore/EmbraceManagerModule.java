@@ -3,6 +3,7 @@ package io.embrace.rnembracecore;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.bridge.WritableMap;
 
 public class EmbraceManagerModule extends NativeEmbraceManagerSpec {
     private final EmbraceManagerModuleImpl impl;
@@ -15,6 +16,11 @@ public class EmbraceManagerModule extends NativeEmbraceManagerSpec {
     @Override
     public boolean initializeReactNativeSDK(ReadableMap config) {
         return impl.initializeReactNativeSDK(config);
+    }
+
+    @Override
+    public WritableMap getClockAnchor() {
+        return impl.getClockAnchor();
     }
 
     @Override

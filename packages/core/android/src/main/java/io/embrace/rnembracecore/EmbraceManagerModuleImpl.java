@@ -2,9 +2,11 @@ package io.embrace.rnembracecore;
 
 import android.util.Log;
 
+import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReadableMap;
+import com.facebook.react.bridge.WritableMap;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -23,6 +25,7 @@ public class EmbraceManagerModuleImpl {
     private static final String REACT_NATIVE_VERSION_KEY = "reactNativeVersion";
     private static final String SDK_VERSION_KEY = "sdkVersion";
     private static final String JAVASCRIPT_PATCH_NUMBER_KEY = "javaScriptPatchNumber";
+    private static final String NATIVE_NOW_MS_KEY = "nativeNowMs";
 
     private final ReactApplicationContext context;
 
@@ -53,6 +56,22 @@ public class EmbraceManagerModuleImpl {
             Log.e("Embrace", "Error setting React Native metadata", e);
         }
         return true;
+    }
+
+    /**
+     * Reads the clock the SDK stamps all of its telemetry with, so JS can anchor its own clock to it. That clock is
+     * sampled once per process and ignores later wall-clock changes, so it can differ from System.currentTimeMillis().
+     * It is safe to call before the SDK has started.
+     */
+    public WritableMap getClockAnchor() {
+        WritableMap anchor = createMap();
+        anchor.putDouble(NATIVE_NOW_MS_KEY, (double) Embrace.INSTANCE.getSdkCurrentTimeMs());
+        return anchor;
+    }
+
+    // Overridden in tests: WritableNativeMap needs the React Native native libraries, which JVM tests do not load
+    public WritableMap createMap() {
+        return Arguments.createMap();
     }
 
     public ReactNativeInternalInterface getReactNativeInternalInterface() {

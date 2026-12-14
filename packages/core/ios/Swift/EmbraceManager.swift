@@ -43,6 +43,13 @@ public class EmbraceManager: NSObject {
         return true
     }
 
+    /// The clock the Apple SDK stamps its telemetry with, so JS can anchor its own clock to it. Every stamp there is
+    /// a fresh `Date()`, so this is the same frame as JS `Date.now()`.
+    @objc
+    public func getClockAnchor() -> NSDictionary {
+        return ["nativeNowMs": Date().timeIntervalSince1970 * 1000]
+    }
+
     private var captureService: ReactNativeCaptureService {
         let service = ReactNativeCaptureService.shared
         if service.isUninstalled {

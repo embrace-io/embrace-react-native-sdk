@@ -8,6 +8,7 @@ const mockLogUnhandledJSException = jest.fn().mockResolvedValue(true);
 const mockEnableRejectionTracking = jest.fn();
 const mockEnableOrientationTracking = jest.fn();
 const mockRegisterTracerProvider = jest.fn();
+const mockClockInit = jest.fn();
 
 jest.mock("../EmbraceManagerModule", () => ({
   EmbraceManagerModule: {
@@ -26,6 +27,10 @@ jest.mock("../utils/orientation", () => ({
 
 jest.mock("../tracerProvider/register", () => ({
   registerTracerProvider: mockRegisterTracerProvider,
+}));
+
+jest.mock("../utils/clock", () => ({
+  clock: {init: mockClockInit},
 }));
 
 const mockIsDev = (isDev: boolean) =>
@@ -89,11 +94,27 @@ describe("SDK initialization", () => {
       });
     });
 
+    test("anchors the JS clock right after the native call returns", () => {
+      mockInitializeReactNativeSDK.mockImplementation(() => {
+        expect(mockClockInit).not.toHaveBeenCalled();
+        return true;
+      });
+      mockRegisterTracerProvider.mockImplementation(() => {
+        expect(mockClockInit).toHaveBeenCalledTimes(1);
+      });
+
+      expect(core.initialize()).toBe(true);
+
+      expect(mockClockInit).toHaveBeenCalledTimes(1);
+      expect(mockRegisterTracerProvider).toHaveBeenCalledTimes(1);
+    });
+
     test("ignores a second call and installs everything once", () => {
       expect(core.initialize()).toBe(true);
       expect(core.initialize({patch: "v2"})).toBe(true);
 
       expect(mockInitializeReactNativeSDK).toHaveBeenCalledTimes(1);
+      expect(mockClockInit).toHaveBeenCalledTimes(1);
       expect(setGlobalHandler).toHaveBeenCalledTimes(1);
       expect(console.warn).toHaveBeenCalledWith(
         "[Embrace] `initialize` has already been called, ignoring this call.",
@@ -131,6 +152,7 @@ describe("SDK initialization", () => {
     expect(mockEnableRejectionTracking).not.toHaveBeenCalled();
     expect(mockEnableOrientationTracking).not.toHaveBeenCalled();
     expect(mockRegisterTracerProvider).not.toHaveBeenCalled();
+    expect(mockClockInit).not.toHaveBeenCalled();
   });
 
   describe("when the native SDK is not started", () => {
@@ -161,6 +183,7 @@ describe("SDK initialization", () => {
       expect(mockEnableRejectionTracking).not.toHaveBeenCalled();
       expect(mockEnableOrientationTracking).not.toHaveBeenCalled();
       expect(mockRegisterTracerProvider).not.toHaveBeenCalled();
+      expect(mockClockInit).not.toHaveBeenCalled();
     });
 
     test("tries again on the next call", () => {

@@ -1,10 +1,12 @@
 package io.embrace.rnembracecoretest
 
 import com.facebook.react.bridge.JavaOnlyMap
+import com.facebook.react.common.SystemClock.currentTimeMillis
 import io.embrace.android.embracesdk.Embrace
 import io.embrace.android.embracesdk.internal.ReactNativeInternalInterface
 import io.embrace.rnembracecore.EmbraceManagerModuleImpl
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito
@@ -35,5 +37,16 @@ class RNEmbraceCoreNotStartedTest {
         assertFalse(Embrace.isStarted)
         assertFalse(started)
         verifyNoInteractions(rn)
+    }
+
+    @Test
+    fun getClockAnchorBeforeTheSdkStarts() {
+        val module = Mockito.spy(EmbraceManagerModuleImpl(mock()))
+        doReturn(JavaOnlyMap()).whenever(module).createMap()
+
+        val nativeNowMs = module.clockAnchor.getDouble("nativeNowMs")
+
+        assertFalse(Embrace.isStarted)
+        assertTrue(Math.abs(nativeNowMs - currentTimeMillis()) < 1000)
     }
 }

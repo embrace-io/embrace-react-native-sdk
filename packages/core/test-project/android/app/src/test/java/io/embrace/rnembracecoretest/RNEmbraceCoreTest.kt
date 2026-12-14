@@ -147,6 +147,19 @@ class RNEmbraceCoreTest {
     }
 
     @Test
+    fun getClockAnchorReadsTheSdkClock() {
+        val module = Mockito.spy(EmbraceManagerModuleImpl(mock()))
+        doReturn(JavaOnlyMap()).whenever(module).createMap()
+
+        val before = Embrace.getSdkCurrentTimeMs()
+        val nativeNowMs = module.clockAnchor.getDouble("nativeNowMs")
+        val after = Embrace.getSdkCurrentTimeMs()
+
+        assertTrue(nativeNowMs >= before.toDouble())
+        assertTrue(nativeNowMs <= after.toDouble())
+    }
+
+    @Test
     fun logNetworkRequest() {
         whenever(embraceModuleSpy.generateW3cTraceparent()).thenReturn("traceparent-log-network-request")
 
