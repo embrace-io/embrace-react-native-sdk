@@ -48,6 +48,10 @@ private const val SPAN_STATUS_MESSAGE_KEY = "message"
 // Should not get hit under normal circumstances, add as a guard against misinstrumentation
 private const val MAX_STORED_SPANS = 10000
 
+// The same bound the iOS module applies: the largest epoch-milliseconds value the Apple SDK can convert to
+// nanoseconds. Kotlin saturates instead of trapping, but out-of-range values still produce nonsense timestamps
+private const val MAX_TIME_MS = 9_223_372_036_000.0
+
 class EmbraceTracerProviderModuleImpl(
     private val writableMapBuilder: WritableMapBuilder = WritableNativeMapBuilder(),
     private var tracerProvider: TracerProvider? = null
@@ -131,6 +135,21 @@ class EmbraceTracerProviderModuleImpl(
         return "$name $version $schemaUrl"
     }
 
+    /**
+     * Returns the time as whole epoch milliseconds, or null for 0 (no time given) and for any value
+     * that is not a sane timestamp, so callers fall back to the current time either way
+     */
+    private fun validTimeMs(time: Double): Long? {
+        val ms = if (time.isFinite() && time <= MAX_TIME_MS) time.toLong() else 0L
+        if (ms <= 0L) {
+            if (time != 0.0) {
+                log.warning("invalid time $time, using the current time")
+            }
+            return null
+        }
+        return ms
+    }
+
     private fun getSpan(spanBridgeId: String): Span? {
         val span = activeSpans[spanBridgeId] ?: completedSpans[spanBridgeId]
         if (span == null) {
@@ -210,9 +229,8 @@ class EmbraceTracerProviderModuleImpl(
         }
 
         // Set time
-        if (time != 0.0) {
-            // The SpanBuilder compat adapter ignores the TimeUnit param and assumes nanos, so convert to nanos upfront
-            spanBuilder.setStartTimestamp(TimeUnit.MILLISECONDS.toNanos(time.toLong()), TimeUnit.NANOSECONDS)
+        validTimeMs(time)?.let {
+            spanBuilder.setStartTimestamp(TimeUnit.MILLISECONDS.toNanos(it), TimeUnit.NANOSECONDS)
         }
 
         // Set attributes
@@ -261,8 +279,9 @@ class EmbraceTracerProviderModuleImpl(
     fun addEvent(spanBridgeId: String, eventName: String, attributes: ReadableMap, time: Double) {
         val span = getSpan(spanBridgeId) ?: return
 
-        if (time != 0.0) {
-            span.addEvent(eventName, attributesFromReadableMap(attributes), time.toLong(), TimeUnit.MILLISECONDS)
+        val timeMs = validTimeMs(time)
+        if (timeMs != null) {
+            span.addEvent(eventName, attributesFromReadableMap(attributes), timeMs, TimeUnit.MILLISECONDS)
         } else {
             span.addEvent(eventName, attributesFromReadableMap(attributes))
         }
@@ -307,10 +326,11 @@ class EmbraceTracerProviderModuleImpl(
     fun endSpan(spanBridgeId: String, endTime: Double) {
         val span = getSpan(spanBridgeId) ?: return
 
-        if (endTime == 0.0) {
-            span.end()
+        val endTimeMs = validTimeMs(endTime)
+        if (endTimeMs != null) {
+            span.end(endTimeMs, TimeUnit.MILLISECONDS)
         } else {
-            span.end(endTime.toLong(), TimeUnit.MILLISECONDS)
+            span.end()
         }
 
         activeSpans.remove(spanBridgeId)

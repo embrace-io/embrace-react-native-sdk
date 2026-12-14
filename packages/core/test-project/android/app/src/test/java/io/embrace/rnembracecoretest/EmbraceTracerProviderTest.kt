@@ -482,6 +482,41 @@ class EmbraceTracerProviderModuleTest {
     }
 
     @Test
+    fun invalidTimesFallBackToNow() {
+        val invalidTimes = listOf(Double.NaN, Double.POSITIVE_INFINITY, -1718386928001.0, 1e16)
+        val before = System.currentTimeMillis()
+
+        invalidTimes.forEachIndexed { i, time ->
+            tracerProviderModule.startSpan(
+                "test", "v1", "", "span_$i",
+                "my-span-$i", "", time, JavaOnlyMap(), JavaOnlyArray(),
+                "", promise
+            )
+            tracerProviderModule.addEvent("span_$i", "my-event", JavaOnlyMap(), time)
+            tracerProviderModule.endSpan("span_$i", time)
+        }
+
+        val after = System.currentTimeMillis()
+
+        assertEquals(invalidTimes.size, spanProcessor.spans.size)
+        for (span in spanProcessor.spans) {
+            assertEquals(1, span.events.size)
+            assertNearNow(span.startEpochNanos, before, after)
+            assertNearNow(span.events[0].epochNanos, before, after)
+            assertNearNow(span.endEpochNanos, before, after)
+        }
+    }
+
+    private fun assertNearNow(epochNanos: Long, beforeMs: Long, afterMs: Long) {
+        val toleranceMs = 5_000L
+        val ms = epochNanos / 1_000_000
+        assertTrue(
+            "expected $ms to be within ${toleranceMs}ms of [$beforeMs, $afterMs]",
+            ms in (beforeMs - toleranceMs)..(afterMs + toleranceMs)
+        )
+    }
+
+    @Test
     fun addLinks() {
         tracerProviderModule.startSpan(
             "test", "v1", "", "span_0",
