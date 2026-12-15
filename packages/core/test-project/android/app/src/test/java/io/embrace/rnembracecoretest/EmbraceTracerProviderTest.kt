@@ -483,38 +483,36 @@ class EmbraceTracerProviderModuleTest {
 
     @Test
     fun invalidTimesFallBackToNow() {
-        val invalidTimes = listOf(Double.NaN, Double.POSITIVE_INFINITY, -1718386928001.0, 1e16)
-        val before = System.currentTimeMillis()
-
-        invalidTimes.forEachIndexed { i, time ->
-            tracerProviderModule.startSpan(
-                "test", "v1", "", "span_$i",
-                "my-span-$i", "", time, JavaOnlyMap(), JavaOnlyArray(),
-                "", promise
-            )
-            tracerProviderModule.addEvent("span_$i", "my-event", JavaOnlyMap(), time)
-            tracerProviderModule.endSpan("span_$i", time)
+        // A span given no time (0.0) records native "now", which is what an invalid time should fall back to
+        startAddEventAndEnd("control", 0.0)
+        val invalidTimes = listOf(Double.NaN, Double.POSITIVE_INFINITY, -1.0, 1e16)
+        for (time in invalidTimes) {
+            startAddEventAndEnd("invalid $time", time)
         }
 
-        val after = System.currentTimeMillis()
+        val control = spanProcessor.spans.single { it.name == "control" }
+        val invalidSpans = spanProcessor.spans.filter { it.name != "control" }
+        assertEquals(invalidTimes.size, invalidSpans.size)
 
-        assertEquals(invalidTimes.size, spanProcessor.spans.size)
-        for (span in spanProcessor.spans) {
-            assertEquals(1, span.events.size)
-            assertNearNow(span.startEpochNanos, before, after)
-            assertNearNow(span.events[0].epochNanos, before, after)
-            assertNearNow(span.endEpochNanos, before, after)
+        val toleranceMs = 1000.0
+        for (span in invalidSpans) {
+            assertEquals(span.name, millis(control.startEpochNanos), millis(span.startEpochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.events[0].epochNanos), millis(span.events[0].epochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.endEpochNanos), millis(span.endEpochNanos), toleranceMs)
         }
     }
 
-    private fun assertNearNow(epochNanos: Long, beforeMs: Long, afterMs: Long) {
-        val toleranceMs = 5_000L
-        val ms = epochNanos / 1_000_000
-        assertTrue(
-            "expected $ms to be within ${toleranceMs}ms of [$beforeMs, $afterMs]",
-            ms in (beforeMs - toleranceMs)..(afterMs + toleranceMs)
+    private fun startAddEventAndEnd(name: String, time: Double) {
+        tracerProviderModule.startSpan(
+            "test", "v1", "", name,
+            name, "", time, JavaOnlyMap(), JavaOnlyArray(),
+            "", promise
         )
+        tracerProviderModule.addEvent(name, "my-event", JavaOnlyMap(), time)
+        tracerProviderModule.endSpan(name, time)
     }
+
+    private fun millis(epochNanos: Long): Double = epochNanos / 1_000_000.0
 
     @Test
     fun addLinks() {

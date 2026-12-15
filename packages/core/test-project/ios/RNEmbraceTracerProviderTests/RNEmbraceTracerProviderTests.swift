@@ -113,34 +113,31 @@ class EmbraceTracerProviderTests: XCTestCase {
       EmbraceIO.shared.waitForAllWork()
   }
 
-  private let invalidTimes: [Double] = [.nan, .infinity, -1718386928001.0, 1e16]
-
-  // Starts, adds an event to and ends one span per invalid time, then checks every time fell back to now
+  // Starts, adds an event to and ends one span per invalid time, and checks every time fell back to now
   private func assertInvalidTimesFallBackToNow(provider: EmbraceTracerProvider) async throws {
+    let invalidTimes: [Double] = [.nan, .infinity, -1, 1e16]
+
+    let before = Date()
     for (i, time) in invalidTimes.enumerated() {
       provider.startSpan(tracerName: "test", tracerVersion: "v1", tracerSchemaUrl: "",
-                         spanBridgeId: "span_\(i)", name: "my-span-\(i)", kind: "", time: time,
+                         spanBridgeId: "span_\(i)", name: "invalid \(time)", kind: "", time: time,
                          attributes: NSDictionary(), links: NSArray(), parentId: "",
                          resolve: promise.resolve, reject: promise.reject)
       provider.addEvent(spanBridgeId: "span_\(i)", eventName: "my-event", attributes: NSDictionary(), time: time)
       provider.endSpan(spanBridgeId: "span_\(i)", time: time)
     }
+    let after = Date()
+
+    // 1 ms of slack for floating-point rounding when the SDK converts dates
+    let now = before.addingTimeInterval(-0.001)...after.addingTimeInterval(0.001)
 
     let exportedSpans = try await getExportedSpans()
-    guard exportedSpans.count == invalidTimes.count else {
-        XCTFail("Expected \(invalidTimes.count) exported spans, got \(exportedSpans.count). Names: \(exportedSpans.map { $0.name })")
-        return
-    }
-
+    XCTAssertEqual(exportedSpans.count, invalidTimes.count)
     for span in exportedSpans {
-      guard span.events.count == 1 else {
-          XCTFail("Expected 1 event on \(span.name), got \(span.events.count)")
-          continue
-      }
-
-      XCTAssertLessThan(abs(span.startTime.timeIntervalSinceNow), 5, "start time of \(span.name)")
-      XCTAssertLessThan(abs(span.events[0].timestamp.timeIntervalSinceNow), 5, "event time of \(span.name)")
-      XCTAssertLessThan(abs(span.endTime.timeIntervalSinceNow), 5, "end time of \(span.name)")
+      XCTAssertEqual(span.events.count, 1, span.name)
+      XCTAssertTrue(now.contains(span.startTime), "\(span.name) start: \(span.startTime)")
+      XCTAssertTrue(span.events.allSatisfy { now.contains($0.timestamp) }, "\(span.name) event")
+      XCTAssertTrue(now.contains(span.endTime), "\(span.name) end: \(span.endTime)")
     }
   }
 
