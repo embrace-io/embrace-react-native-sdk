@@ -482,6 +482,39 @@ class EmbraceTracerProviderModuleTest {
     }
 
     @Test
+    fun invalidTimesFallBackToNow() {
+        // A span given no time (0.0) records native "now", which is what an invalid time should fall back to
+        startAddEventAndEnd("control", 0.0)
+        val invalidTimes = listOf(Double.NaN, Double.POSITIVE_INFINITY, -1.0, 1e16)
+        for (time in invalidTimes) {
+            startAddEventAndEnd("invalid $time", time)
+        }
+
+        val control = spanProcessor.spans.single { it.name == "control" }
+        val invalidSpans = spanProcessor.spans.filter { it.name != "control" }
+        assertEquals(invalidTimes.size, invalidSpans.size)
+
+        val toleranceMs = 1000.0
+        for (span in invalidSpans) {
+            assertEquals(span.name, millis(control.startEpochNanos), millis(span.startEpochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.events[0].epochNanos), millis(span.events[0].epochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.endEpochNanos), millis(span.endEpochNanos), toleranceMs)
+        }
+    }
+
+    private fun startAddEventAndEnd(name: String, time: Double) {
+        tracerProviderModule.startSpan(
+            "test", "v1", "", name,
+            name, "", time, JavaOnlyMap(), JavaOnlyArray(),
+            "", promise
+        )
+        tracerProviderModule.addEvent(name, "my-event", JavaOnlyMap(), time)
+        tracerProviderModule.endSpan(name, time)
+    }
+
+    private fun millis(epochNanos: Long): Double = epochNanos / 1_000_000.0
+
+    @Test
     fun addLinks() {
         tracerProviderModule.startSpan(
             "test", "v1", "", "span_0",

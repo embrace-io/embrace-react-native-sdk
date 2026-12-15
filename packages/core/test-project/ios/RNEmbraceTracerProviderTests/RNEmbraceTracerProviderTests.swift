@@ -113,6 +113,34 @@ class EmbraceTracerProviderTests: XCTestCase {
       EmbraceIO.shared.waitForAllWork()
   }
 
+  // Starts, adds an event to and ends one span per invalid time, and checks every time fell back to now
+  private func assertInvalidTimesFallBackToNow(provider: EmbraceTracerProvider) async throws {
+    let invalidTimes: [Double] = [.nan, .infinity, -1, 1e16]
+
+    let before = Date()
+    for (i, time) in invalidTimes.enumerated() {
+      provider.startSpan(tracerName: "test", tracerVersion: "v1", tracerSchemaUrl: "",
+                         spanBridgeId: "span_\(i)", name: "invalid \(time)", kind: "", time: time,
+                         attributes: NSDictionary(), links: NSArray(), parentId: "",
+                         resolve: promise.resolve, reject: promise.reject)
+      provider.addEvent(spanBridgeId: "span_\(i)", eventName: "my-event", attributes: NSDictionary(), time: time)
+      provider.endSpan(spanBridgeId: "span_\(i)", time: time)
+    }
+    let after = Date()
+
+    // 1 ms of slack for floating-point rounding when the SDK converts dates
+    let now = before.addingTimeInterval(-0.001)...after.addingTimeInterval(0.001)
+
+    let exportedSpans = try await getExportedSpans()
+    XCTAssertEqual(exportedSpans.count, invalidTimes.count)
+    for span in exportedSpans {
+      XCTAssertEqual(span.events.count, 1, span.name)
+      XCTAssertTrue(now.contains(span.startTime), "\(span.name) start: \(span.startTime)")
+      XCTAssertTrue(span.events.allSatisfy { now.contains($0.timestamp) }, "\(span.name) event")
+      XCTAssertTrue(now.contains(span.endTime), "\(span.name) end: \(span.endTime)")
+    }
+  }
+
   func getExportedSpans() async throws -> [SpanData] {
       // Make sure all of this test's spans have been exported before we read them
       flushSpans()
@@ -436,6 +464,10 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].events[1].attributes["my-attr2"]?.description, "other-string")
     XCTAssertEqual(exportedSpans[0].events[1].attributes["my-attr3"], .string("[str1, str2]"))
     XCTAssertEqual(exportedSpans[0].events[1].timestamp, Date(timeIntervalSince1970: 1518386928.052))
+  }
+
+  func testInvalidTimesFallBackToNow() async throws {
+    try await assertInvalidTimesFallBackToNow(provider: module)
   }
 
   func testSetStatus() async throws {
@@ -809,6 +841,10 @@ class EmbraceTracerProviderTests: XCTestCase {
     XCTAssertEqual(exportedSpans[0].events[0].name, "my-event")
     XCTAssertEqual(exportedSpans[0].events[0].timestamp, Date(timeIntervalSince1970: 1518386928.052))
     XCTAssertEqual(exportedSpans[0].events[0].attributes, ["my-attr1": .string("some-string")])
+  }
+
+  func testCreateSpanPathInvalidTimesFallBackToNow() async throws {
+    try await assertInvalidTimesFallBackToNow(provider: createSpanModule)
   }
 
   func testCreateSpanPathAddLinksWithABlankContext() async throws {

@@ -18,6 +18,10 @@ private let EMB_TYPE_KEY = "emb.type"
 // Should not get hit under normal circumstances, add as a guard against misinstrumentation
 private let MAX_STORED_SPANS = 10000
 
+// The largest epoch-milliseconds value the Apple SDK can convert to nanoseconds when it builds a payload
+// (its internal Date.isValid bound). A larger or non-finite value causes a fatal error in that conversion
+private let MAX_TIME_MS = 9_223_372_036_000.0
+
 private extension NSNumber {
   var isBoolean: Bool {
     return CFGetTypeID(self) == CFBooleanGetTypeID()
@@ -190,12 +194,21 @@ public class EmbraceTracerProvider: NSObject {
     ])
   }
 
-  private func dateFrom(ms: Double) -> Date {
+  // Returns nil for 0, which means no time was given, and for any value the SDK cannot safely hold,
+  // so callers fall back to the current time either way
+  private func dateFrom(ms: Double) -> Date? {
+    guard ms.isFinite, ms > 0, ms <= MAX_TIME_MS else {
+      if !ms.isZero {
+        os_log("invalid time %f, using the current time", log: log, type: .error, ms)
+      }
+      return nil
+    }
+
     return Date(timeIntervalSince1970: TimeInterval(ms / 1000.0))
   }
 
   private func dateOrNowFrom(ms: Double) -> Date {
-    return ms.isZero ? Date() : dateFrom(ms: ms)
+    return dateFrom(ms: ms) ?? Date()
   }
 
   private func getTracerKey(name: String, version: String, schemaUrl: String) -> String {
@@ -236,8 +249,8 @@ public class EmbraceTracerProvider: NSObject {
     }
 
     // Set time
-    if !time.isZero {
-      spanBuilder.setStartTime(time: dateFrom(ms: time))
+    if let startTime = dateFrom(ms: time) {
+      spanBuilder.setStartTime(time: startTime)
     }
 
     // Set attributes
@@ -400,10 +413,10 @@ public class EmbraceTracerProvider: NSObject {
   public func addEvent(spanBridgeId: String, eventName: String, attributes: NSDictionary, time: Double) {
     switch getSpan(spanBridgeId: spanBridgeId) {
     case .otel(let span):
-      if time.isZero {
-        span.addEvent(name: eventName, attributes: attributesFrom(dict: attributes))
+      if let timestamp = dateFrom(ms: time) {
+        span.addEvent(name: eventName, attributes: attributesFrom(dict: attributes), timestamp: timestamp)
       } else {
-        span.addEvent(name: eventName, attributes: attributesFrom(dict: attributes), timestamp: dateFrom(ms: time))
+        span.addEvent(name: eventName, attributes: attributesFrom(dict: attributes))
       }
     case .embrace(let span):
       span.addEvent(name: eventName, type: nil, timestamp: dateOrNowFrom(ms: time),
@@ -477,10 +490,10 @@ public class EmbraceTracerProvider: NSObject {
 
     switch span {
     case .otel(let span):
-      if time.isZero {
-        span.end()
+      if let endTime = dateFrom(ms: time) {
+        span.end(time: endTime)
       } else {
-        span.end(time: dateFrom(ms: time))
+        span.end()
       }
     case .embrace(let span):
       span.end(endTime: dateOrNowFrom(ms: time))
