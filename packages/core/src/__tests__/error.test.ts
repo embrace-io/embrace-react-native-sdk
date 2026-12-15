@@ -258,6 +258,15 @@ describe("`handleError()`", () => {
     jest.restoreAllMocks();
   });
 
+  it("warns and sends nothing when the error is not an Error", async () => {
+    await handleError("not an error" as unknown as Error, jest.fn());
+
+    expect(console.warn).toHaveBeenCalledWith(
+      "[Embrace] error must be of type Error",
+    );
+    expect(mockLogUnhandledJSException).not.toHaveBeenCalled();
+  });
+
   it("sends the stack trace as plain text on Android", async () => {
     jest.replaceProperty(Platform, "OS", "android");
 
