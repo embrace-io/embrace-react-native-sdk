@@ -230,9 +230,7 @@ class EmbraceTracerProviderModuleImpl(
         }
 
         // Set time
-        validTimeMs(time)?.let {
-            spanBuilder.setStartTimestamp(TimeUnit.MILLISECONDS.toNanos(it), TimeUnit.NANOSECONDS)
-        }
+        validTimeMs(time)?.let { spanBuilder.setStartTimestamp(it, TimeUnit.MILLISECONDS) }
 
         // Set attributes
         spanBuilder.setAllAttributes(attributesFromReadableMap(attributes))
