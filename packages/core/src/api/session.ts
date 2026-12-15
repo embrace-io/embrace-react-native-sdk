@@ -13,6 +13,7 @@
  */
 
 import {safePromise} from "../utils/promiseHandler";
+import {logger} from "../utils/EmbraceLogger";
 import {EmbraceManagerModule} from "../EmbraceManagerModule";
 
 type LastRunEndState = "INVALID" | "CRASH" | "CLEAN_EXIT";
@@ -68,8 +69,8 @@ const addUserSessionProperty = (
   scope: PropertyScope = "userSession",
 ): Promise<boolean> => {
   if (!PROPERTY_SCOPES.includes(scope)) {
-    console.warn(
-      `[Embrace] addUserSessionProperty: invalid scope "${String(scope)}", expected one of ${PROPERTY_SCOPES.join(", ")}`,
+    logger.warn(
+      `addUserSessionProperty: invalid scope "${String(scope)}", expected one of ${PROPERTY_SCOPES.join(", ")}`,
     );
     return Promise.resolve(false);
   }

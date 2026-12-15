@@ -12,6 +12,8 @@
 
 import {Platform} from "react-native";
 
+import {logger} from "../utils/EmbraceLogger";
+
 import {logIfComponentError} from "./component";
 import {EmbraceManagerModule} from "./../EmbraceManagerModule";
 
@@ -69,7 +71,7 @@ const handleGlobalError: GlobalErrorHandler =
  */
 const handleError = async (error: Error, callback: () => void) => {
   if (!(error instanceof Error)) {
-    console.warn("[Embrace] error must be of type Error");
+    logger.warn("error must be of type Error");
     return;
   }
 
@@ -106,7 +108,7 @@ const handleError = async (error: Error, callback: () => void) => {
   }
 
   if (!logException) {
-    console.warn("[Embrace] Failed to log exception");
+    logger.warn("Failed to log exception");
   }
 
   callback();

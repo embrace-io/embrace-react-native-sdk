@@ -10,6 +10,7 @@
 
 import {safePromise} from "../utils/promiseHandler";
 import {generateStackTrace} from "../utils/log";
+import {logger} from "../utils/EmbraceLogger";
 import {EmbraceManagerModule} from "../EmbraceManagerModule";
 
 type LogSeverity = "warning" | "info" | "error";
@@ -55,8 +56,8 @@ const logMessage = (
     includeStacktrace && severity !== "info" ? generateStackTrace() : "";
 
   if (properties === null) {
-    console.warn(
-      "[Embrace] `properties` is null. It should be an object of type `Properties`. Native layer will ignore this value.",
+    logger.warn(
+      "`properties` is null. It should be an object of type `Properties`. Native layer will ignore this value.",
     );
   }
 

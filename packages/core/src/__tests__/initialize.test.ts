@@ -172,6 +172,38 @@ describe("SDK initialization", () => {
     });
   });
 
+  describe("logLevel", () => {
+    test("prints warnings from the rest of the SDK by default", async () => {
+      const session = require("../api/session");
+
+      expect(core.initialize()).toBe(true);
+      await session.addUserSessionProperty("foo", "bar", "invalid");
+
+      expect(console.warn).toHaveBeenCalledWith(
+        expect.stringContaining("addUserSessionProperty: invalid scope"),
+      );
+    });
+
+    test("silences warnings from the rest of the SDK when set to error", async () => {
+      const session = require("../api/session");
+
+      expect(core.initialize({logLevel: "error"})).toBe(true);
+      await session.addUserSessionProperty("foo", "bar", "invalid");
+
+      expect(console.warn).not.toHaveBeenCalled();
+    });
+
+    test("keeps the level from the first call", async () => {
+      const session = require("../api/session");
+
+      expect(core.initialize({logLevel: "error"})).toBe(true);
+      expect(core.initialize({logLevel: "info"})).toBe(true);
+      await session.addUserSessionProperty("foo", "bar", "invalid");
+
+      expect(console.warn).not.toHaveBeenCalled();
+    });
+  });
+
   describe("global error handler", () => {
     test("logs an unhandled exception and forwards it to the previous handler", async () => {
       const mockPreviousHandler = jest.fn();

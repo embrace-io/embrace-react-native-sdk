@@ -1,14 +1,12 @@
 import {AppState, Platform} from "react-native";
 import {ContextManager, Tracer, TracerProvider} from "@opentelemetry/api";
 
-import EmbraceLogger from "../utils/EmbraceLogger";
+import {logger} from "../utils/EmbraceLogger";
 
 import {SpanContextSyncBehaviour} from "./types";
 import {TracerProviderModule} from "./TracerProviderModule";
 import {StackContextManager} from "./StackContextManager";
 import {EmbraceNativeTracer} from "./EmbraceNativeTracer";
-
-const logger = new EmbraceLogger(console);
 
 /**
  * EmbraceNativeTracerProvider implements a TracerProvider over the native Embrace Android and iOS SDKs.

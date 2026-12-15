@@ -1,11 +1,9 @@
 import {context, trace, TracerProvider} from "@opentelemetry/api";
 
-import EmbraceLogger from "../utils/EmbraceLogger";
+import {logger} from "../utils/EmbraceLogger";
 
 import {EmbraceNativeTracerProviderConfig} from "./types";
 import {EmbraceNativeTracerProvider} from "./EmbraceNativeTracerProvider";
-
-const logger = new EmbraceLogger(console);
 
 let provider: EmbraceNativeTracerProvider | undefined;
 
