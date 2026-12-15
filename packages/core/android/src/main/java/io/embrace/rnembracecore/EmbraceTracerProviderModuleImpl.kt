@@ -49,7 +49,8 @@ private const val SPAN_STATUS_MESSAGE_KEY = "message"
 private const val MAX_STORED_SPANS = 10000
 
 // The same bound the iOS module applies: the largest epoch-milliseconds value the Apple SDK can convert to
-// nanoseconds. Kotlin saturates instead of trapping, but out-of-range values still produce nonsense timestamps
+// nanoseconds. Android doesn't crash on larger values (they're clamped to Long.MAX_VALUE), but they still
+// produce nonsense timestamps
 private const val MAX_TIME_MS = 9_223_372_036_000.0
 
 class EmbraceTracerProviderModuleImpl(
