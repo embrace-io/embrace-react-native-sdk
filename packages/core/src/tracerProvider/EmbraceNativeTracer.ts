@@ -8,14 +8,12 @@ import {
   Tracer,
 } from "@opentelemetry/api";
 
-import EmbraceLogger from "../utils/EmbraceLogger";
+import {logger} from "../utils/EmbraceLogger";
 
 import {normalizeAttributes, normalizeLinks, normalizeTime} from "./util";
 import {SpanContextSyncBehaviour} from "./types";
 import {TracerProviderModule} from "./TracerProviderModule";
 import {EmbraceNativeSpan} from "./EmbraceNativeSpan";
-
-const logger = new EmbraceLogger(console);
 
 /**
  * EmbraceNativeTracer implements a Tracer over the native Embrace Android and iOS SDKs.

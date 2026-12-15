@@ -174,6 +174,19 @@ describe("registerTracerProvider", () => {
     expect(getGlobalTracerProvider()).toBe(otherProvider);
   });
 
+  it("should not warn when the log level is error", () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const otherProvider = {getTracer: jest.fn()} as unknown as TracerProvider;
+    trace.setGlobalTracerProvider(otherProvider);
+
+    const {registerTracerProvider} = loadRegister();
+    require("../utils/EmbraceLogger").logger.level = "error";
+    registerTracerProvider();
+
+    expect(warn).not.toHaveBeenCalled();
+    expect(getGlobalTracerProvider()).toBe(otherProvider);
+  });
+
   it("should warn when the context manager cannot be registered", () => {
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     const {registerTracerProvider, api} = loadRegister();

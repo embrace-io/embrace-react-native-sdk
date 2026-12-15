@@ -41,5 +41,7 @@ class EmbraceLogger implements Logger, Formatter {
   }
 }
 
-export {type EmbraceLoggerLevel};
+const logger = new EmbraceLogger(console);
+
+export {type EmbraceLoggerLevel, logger};
 export default EmbraceLogger;

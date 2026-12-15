@@ -73,6 +73,26 @@ describe("logMessage", () => {
     );
   });
 
+  it("should warn when `properties` is null", async () => {
+    await logMessage(
+      testMessage,
+      "info",
+      null as unknown as LogProperties,
+      false,
+    );
+
+    expect(console.warn).toHaveBeenCalledWith(
+      "[Embrace] `properties` is null. It should be an object of type `Properties`. Native layer will ignore this value.",
+    );
+    expect(mockLogMessageWithSeverityAndProperties).toHaveBeenCalledWith(
+      testMessage,
+      "info",
+      null,
+      "",
+      false,
+    );
+  });
+
   it("should log a `warning` message", async () => {
     await logMessage(testMessage, "warning", testProps, false);
     expect(mockLogMessageWithSeverityAndProperties).toHaveBeenCalledWith(

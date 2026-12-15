@@ -4,7 +4,7 @@ import * as embracePackage from "../package.json";
 
 import {enableOrientationTracking} from "./utils/orientation";
 import {enableUnhandledRejectionTracking} from "./utils/error";
-import EmbraceLogger, {EmbraceLoggerLevel} from "./utils/EmbraceLogger";
+import {EmbraceLoggerLevel, logger} from "./utils/EmbraceLogger";
 import {EmbraceNativeTracerProviderConfig} from "./tracerProvider/types";
 import {registerTracerProvider} from "./tracerProvider/register";
 import {handleError, handleGlobalError} from "./api/error";
@@ -42,12 +42,12 @@ const initialize = ({
   setupTracerProvider = true,
   tracerProviderConfig,
 }: EmbraceConfig = {}): boolean => {
-  const logger = new EmbraceLogger(console, logLevel);
-
   if (initialized) {
     logger.warn("`initialize` has already been called, ignoring this call.");
     return true;
   }
+
+  logger.level = logLevel;
 
   const nativeInitConfig: NativeInitConfig = {
     reactNativeVersion: reactNativePackage.version,

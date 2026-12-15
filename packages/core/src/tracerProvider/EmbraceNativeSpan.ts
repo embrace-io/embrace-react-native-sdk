@@ -10,7 +10,7 @@ import {
   TimeInput,
 } from "@opentelemetry/api";
 
-import EmbraceLogger from "../utils/EmbraceLogger";
+import {logger} from "../utils/EmbraceLogger";
 
 import {
   isAttributes,
@@ -20,8 +20,6 @@ import {
 } from "./util";
 import {SpanContextSyncBehaviour} from "./types";
 import {TracerProviderModule} from "./TracerProviderModule";
-
-const logger = new EmbraceLogger(console);
 
 /**
  * EmbraceNativeSpan implements a Span over the native Embrace Android and iOS SDKs.
