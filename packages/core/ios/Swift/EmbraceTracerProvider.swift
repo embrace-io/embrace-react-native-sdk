@@ -19,7 +19,7 @@ private let EMB_TYPE_KEY = "emb.type"
 private let MAX_STORED_SPANS = 10000
 
 // The largest epoch-milliseconds value the Apple SDK can convert to nanoseconds when it builds a payload
-// (its internal Date.isValid bound); anything larger, or not finite, traps in that conversion
+// (its internal Date.isValid bound). A larger or non-finite value causes a fatal error in that conversion
 private let MAX_TIME_MS = 9_223_372_036_000.0
 
 private extension NSNumber {
