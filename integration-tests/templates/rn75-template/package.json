@@ -23,6 +23,7 @@
     "@babel/runtime": "7.20.0",
     "@react-native/babel-preset": "0.75.2",
     "@react-native/eslint-config": "0.75.2",
+    "@react-native/gradle-plugin": "0.80.3",
     "@react-native/metro-config": "0.75.2",
     "@react-native/typescript-config": "0.75.2",
     "@types/react": "18.2.6",

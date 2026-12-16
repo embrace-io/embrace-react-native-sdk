@@ -152,3 +152,5 @@ embrace {
     //  Set for integration testing, since we don't use a real API token the upload step generates a 403
     failBuildOnUploadErrors.set(false)
 }
+
+tasks.matching { it.name == "generateReactNativeEntryPoint" }.configureEach { enabled = false }
