@@ -132,10 +132,7 @@ dependencies {
     // using package locally
     implementation(project(":core"))
     implementation("com.facebook.react:react-android")
-    testImplementation("io.opentelemetry.kotlin:core")
-    testImplementation(platform("io.opentelemetry:opentelemetry-bom:1.66.0"))
-    testImplementation("io.opentelemetry:opentelemetry-sdk")
-    testImplementation("io.opentelemetry:opentelemetry-exporter-logging")
+    testImplementation("io.opentelemetry.kotlin:sdk-api:0.11.0")
 
     testImplementation(libs.junit)
 

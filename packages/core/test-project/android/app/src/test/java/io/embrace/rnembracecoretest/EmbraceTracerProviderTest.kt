@@ -7,25 +7,13 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import io.embrace.android.embracesdk.Embrace
-import io.embrace.android.embracesdk.otel.java.addJavaSpanProcessor
-import io.embrace.android.embracesdk.otel.java.getJavaOpenTelemetry
 import io.embrace.rnembracecore.EmbraceTracerProviderModuleImpl
 import io.embrace.rnembracecore.WritableMapBuilder
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import io.opentelemetry.api.common.AttributeKey
-import io.opentelemetry.api.trace.SpanId
-import io.opentelemetry.api.trace.SpanKind
-import io.opentelemetry.api.trace.StatusCode
-import io.opentelemetry.api.trace.TraceId
-import io.opentelemetry.api.trace.TracerProvider
-import io.opentelemetry.context.Context
-import io.opentelemetry.sdk.trace.ReadWriteSpan
-import io.opentelemetry.sdk.trace.ReadableSpan
-import io.opentelemetry.sdk.trace.SdkTracerProvider
-import io.opentelemetry.sdk.trace.SpanProcessor
-import io.opentelemetry.sdk.trace.data.SpanData
+import io.opentelemetry.kotlin.tracing.SpanKind
+import io.opentelemetry.kotlin.tracing.StatusCode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -43,7 +31,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.util.concurrent.CopyOnWriteArrayList
+
+private const val INVALID_SPAN_ID = "0000000000000000"
+private const val INVALID_TRACE_ID = "00000000000000000000000000000000"
 
 class JavaOnlyMapMapBuilder : WritableMapBuilder {
     override fun build(): WritableMap {
@@ -51,48 +41,25 @@ class JavaOnlyMapMapBuilder : WritableMapBuilder {
     }
 }
 
-private class TestJavaSpanProcessor : SpanProcessor {
-    val spans = CopyOnWriteArrayList<SpanData>()
-
-    override fun onStart(parentContext: Context, span: ReadWriteSpan) {}
-    override fun isStartRequired() = false
-    override fun onEnd(span: ReadableSpan) {
-        if (span.getAttribute(AttributeKey.stringKey("emb.private")) == null) {
-            spans.add(span.toSpanData())
-        }
-    }
-    override fun isEndRequired() = true
-}
-
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class EmbraceTracerProviderModuleTest {
     companion object {
         private lateinit var tracerProviderModule: EmbraceTracerProviderModuleImpl
-        private val spanProcessor = TestJavaSpanProcessor()
+        private val spanProcessor = TestSpanProcessor()
         private val promise: Promise = mock()
         private var extraAttributes: List<String> = listOf()
         private var sdkStarted = false
-
-        @JvmStatic
-        fun setupOTELTracerProvider(processor: SpanProcessor): TracerProvider {
-            extraAttributes = listOf()
-
-            return SdkTracerProvider.builder()
-                .addSpanProcessor(processor)
-                .build()
-        }
     }
 
     @Before
     fun setUp() {
         if (!sdkStarted) {
-            // Sometimes useful to test against the OTEL Tracer Provider to compare differences
-            // val provider = setupOTELTracerProvider(spanProcessor)
-            // tracerProviderModule = EmbraceTracerProviderModuleImpl(JavaOnlyMapMapBuilder(), provider)
-
-            Embrace.addJavaSpanProcessor(spanProcessor)
-            Embrace.start(RuntimeEnvironment.getApplication())
+            Embrace.start(RuntimeEnvironment.getApplication()) {
+                otel {
+                    addSpanProcessor(spanProcessor)
+                }
+            }
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue(Embrace.isStarted)
 
@@ -108,17 +75,15 @@ class EmbraceTracerProviderModuleTest {
 
     @Test
     fun basicProviderExport() {
-        val provider = Embrace.getJavaOpenTelemetry().tracerProvider
-        val tracer = provider.get("basic-provider-export")
-        val spanBuilder = tracer.spanBuilder("my-span")
-        val span = spanBuilder.startSpan()
+        val tracer = Embrace.getOpenTelemetry().tracerProvider.getTracer("basic-provider-export")
+        val span = tracer.startSpan("my-span")
         span.end()
 
         assertEquals(1, spanProcessor.spans.size)
 
         val span1 = spanProcessor.spans[0]
         assertEquals("my-span", span1.name)
-        assertTrue(span1.hasEnded())
+        assertTrue(span1.isEnded)
     }
 
     @Test
@@ -134,13 +99,13 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
         assertEquals("my-span", span1.name)
-        assertTrue(span1.hasEnded())
+        assertTrue(span1.isEnded)
 
         argumentCaptor<WritableMap>().apply {
             verify(promise, times(1)).resolve(capture())
             assertEquals(1, allValues.size)
-            assertNotEquals(allValues[0].getString("spanId"), SpanId.getInvalid())
-            assertNotEquals(allValues[0].getString("traceId"), TraceId.getInvalid())
+            assertNotEquals(allValues[0].getString("spanId"), INVALID_SPAN_ID)
+            assertNotEquals(allValues[0].getString("traceId"), INVALID_TRACE_ID)
         }
     }
 
@@ -192,31 +157,31 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
         assertEquals("my-span", span1.name)
-        assertEquals(SpanKind.CLIENT, span1.kind)
-        assertEquals(1718386928001000000, span1.startEpochNanos)
+        assertEquals(SpanKind.CLIENT, span1.spanKind)
+        assertEquals(1718386928001000000, span1.startTimestamp)
 
-        assertEquals(6 + extraAttributes.size, span1.attributes.size())
-        assertEquals("some-string", span1.attributes.get(AttributeKey.stringKey("my-attr1")))
-        assertEquals("true", span1.attributes.get(AttributeKey.stringKey("my-attr2")))
-        assertEquals("344.0", span1.attributes.get(AttributeKey.stringKey("my-attr3")))
-        assertEquals("[str1, str2]", span1.attributes.get(AttributeKey.stringKey("my-attr4")))
-        assertEquals("[true, false]", span1.attributes.get(AttributeKey.stringKey("my-attr5")))
-        assertEquals("[22.0, 44.0]", span1.attributes.get(AttributeKey.stringKey("my-attr6")))
+        assertEquals(6 + extraAttributes.size, span1.attributes.size)
+        assertEquals("some-string", span1.attributes["my-attr1"])
+        assertEquals(true, span1.attributes["my-attr2"])
+        assertEquals(344.0, span1.attributes["my-attr3"])
+        assertEquals(listOf("str1", "str2"), span1.attributes["my-attr4"])
+        assertEquals(listOf(true, false), span1.attributes["my-attr5"])
+        assertEquals(listOf(22.0, 44.0), span1.attributes["my-attr6"])
         for (attr in extraAttributes) {
-            assertNotNull(span1.attributes.get(AttributeKey.stringKey(attr)))
+            assertNotNull(span1.attributes[attr])
         }
 
         assertEquals(3, span1.links.size)
-        assertEquals("END_SESSION_PART", span1.links[0].attributes.get(AttributeKey.stringKey("emb.link_type")))
+        assertEquals("END_SESSION_PART", span1.links[0].attributes["emb.link_type"])
         assertEquals("1111000011110000", span1.links[1].spanContext.spanId)
         assertEquals("22220000222200002222000022220000", span1.links[1].spanContext.traceId)
-        assertEquals(1, span1.links[1].attributes.size())
-        assertEquals("my-link-attr", span1.links[1].attributes.get(AttributeKey.stringKey("link-attr-1")))
+        assertEquals(1, span1.links[1].attributes.size)
+        assertEquals("my-link-attr", span1.links[1].attributes["link-attr-1"])
         assertEquals("6666000066660000", span1.links[2].spanContext.spanId)
         assertEquals("77770000777700007777000077770000", span1.links[2].spanContext.traceId)
-        assertEquals(0, span1.links[2].attributes.size())
+        assertEquals(0, span1.links[2].attributes.size)
 
-        assertEquals(1728386928001000000, span1.endEpochNanos)
+        assertEquals(1728386928001000000, span1.endTimestamp)
     }
 
     @Test
@@ -249,8 +214,8 @@ class EmbraceTracerProviderModuleTest {
         val parentSpan = spanProcessor.spans[0]
         val childSpan = spanProcessor.spans[1]
 
-        assertEquals(SpanId.getInvalid(), parentSpan.parentSpanId)
-        assertEquals(parentSpanContext?.getString("spanId"), childSpan.parentSpanId)
+        assertEquals(INVALID_SPAN_ID, parentSpan.parent.spanId)
+        assertEquals(parentSpanContext?.getString("spanId"), childSpan.parent.spanId)
         assertEquals(parentSpanContext?.getString("traceId"), childSpanContext?.getString("traceId"))
     }
 
@@ -285,8 +250,8 @@ class EmbraceTracerProviderModuleTest {
         val parentSpan = spanProcessor.spans[0]
         val childSpan = spanProcessor.spans[1]
 
-        assertEquals(SpanId.getInvalid(), parentSpan.parentSpanId)
-        assertEquals(parentSpanContext?.getString("spanId"), childSpan.parentSpanId)
+        assertEquals(INVALID_SPAN_ID, parentSpan.parent.spanId)
+        assertEquals(parentSpanContext?.getString("spanId"), childSpan.parent.spanId)
         assertEquals(parentSpanContext?.getString("traceId"), childSpanContext?.getString("traceId"))
     }
 
@@ -322,8 +287,8 @@ class EmbraceTracerProviderModuleTest {
         val parentSpan = spanProcessor.spans[0]
         val childSpan = spanProcessor.spans[1]
 
-        assertEquals(SpanId.getInvalid(), parentSpan.parentSpanId)
-        assertEquals(SpanId.getInvalid(), childSpan.parentSpanId)
+        assertEquals(INVALID_SPAN_ID, parentSpan.parent.spanId)
+        assertEquals(INVALID_SPAN_ID, childSpan.parent.spanId)
         assertNotEquals(parentSpanContext?.getString("traceId"), childSpanContext?.getString("traceId"))
     }
 
@@ -351,15 +316,15 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
 
-        assertEquals(6 + extraAttributes.size, span1.attributes.size())
-        assertEquals("some-string", span1.attributes.get(AttributeKey.stringKey("my-attr1")))
-        assertEquals("true", span1.attributes.get(AttributeKey.stringKey("my-attr2")))
-        assertEquals("344.0", span1.attributes.get(AttributeKey.stringKey("my-attr3")))
-        assertEquals("[str1, str2]", span1.attributes.get(AttributeKey.stringKey("my-attr4")))
-        assertEquals("[true, false]", span1.attributes.get(AttributeKey.stringKey("my-attr5")))
-        assertEquals("[22.0, 44.0]", span1.attributes.get(AttributeKey.stringKey("my-attr6")))
+        assertEquals(6 + extraAttributes.size, span1.attributes.size)
+        assertEquals("some-string", span1.attributes["my-attr1"])
+        assertEquals(true, span1.attributes["my-attr2"])
+        assertEquals(344.0, span1.attributes["my-attr3"])
+        assertEquals(listOf("str1", "str2"), span1.attributes["my-attr4"])
+        assertEquals(listOf(true, false), span1.attributes["my-attr5"])
+        assertEquals(listOf(22.0, 44.0), span1.attributes["my-attr6"])
         for (attr in extraAttributes) {
-            assertNotNull(span1.attributes.get(AttributeKey.stringKey(attr)))
+            assertNotNull(span1.attributes[attr])
         }
     }
 
@@ -385,9 +350,9 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
 
-        assertEquals(2 + extraAttributes.size, span1.attributes.size())
-        assertEquals("some-string", span1.attributes.get(AttributeKey.stringKey("my-attr1")))
-        assertEquals("[]", span1.attributes.get(AttributeKey.stringKey("my-attr2")))
+        assertEquals(2 + extraAttributes.size, span1.attributes.size)
+        assertEquals("some-string", span1.attributes["my-attr1"])
+        assertEquals(emptyList<String>(), span1.attributes["my-attr2"])
     }
 
     @Test
@@ -412,9 +377,9 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
 
-        assertEquals(1 + extraAttributes.size, span1.attributes.size())
-        assertEquals("some-string", span1.attributes.get(AttributeKey.stringKey("my-attr1")))
-        assertNull(span1.attributes.get(AttributeKey.stringKey("my-attr2")))
+        assertEquals(1 + extraAttributes.size, span1.attributes.size)
+        assertEquals("some-string", span1.attributes["my-attr1"])
+        assertNull(span1.attributes["my-attr2"])
     }
 
     @Test
@@ -439,9 +404,9 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
 
-        assertEquals(1 + extraAttributes.size, span1.attributes.size())
-        assertEquals("some-string", span1.attributes.get(AttributeKey.stringKey("my-attr1")))
-        assertNull(span1.attributes.get(AttributeKey.stringKey("my-attr2")))
+        assertEquals(1 + extraAttributes.size, span1.attributes.size)
+        assertEquals("some-string", span1.attributes["my-attr1"])
+        assertNull(span1.attributes["my-attr2"])
     }
 
     @Test
@@ -472,13 +437,13 @@ class EmbraceTracerProviderModuleTest {
         assertEquals(2, span1.events.size)
 
         assertEquals("my-1st-event", span1.events[0].name)
-        assertEquals(1, span1.events[0].attributes.size())
-        assertEquals("some-string", span1.events[0].attributes.get(AttributeKey.stringKey("my-attr1")))
+        assertEquals(1, span1.events[0].attributes.size)
+        assertEquals("some-string", span1.events[0].attributes["my-attr1"])
 
         assertEquals("my-2nd-event", span1.events[1].name)
-        assertEquals(1, span1.events[1].attributes.size())
-        assertEquals("other-string", span1.events[1].attributes.get(AttributeKey.stringKey("my-attr2")))
-        assertEquals(1518386928052000000, span1.events[1].epochNanos)
+        assertEquals(1, span1.events[1].attributes.size)
+        assertEquals("other-string", span1.events[1].attributes["my-attr2"])
+        assertEquals(1518386928052000000, span1.events[1].timestamp)
     }
 
     @Test
@@ -496,9 +461,9 @@ class EmbraceTracerProviderModuleTest {
 
         val toleranceMs = 1000.0
         for (span in invalidSpans) {
-            assertEquals(span.name, millis(control.startEpochNanos), millis(span.startEpochNanos), toleranceMs)
-            assertEquals(span.name, millis(control.events[0].epochNanos), millis(span.events[0].epochNanos), toleranceMs)
-            assertEquals(span.name, millis(control.endEpochNanos), millis(span.endEpochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.startTimestamp), millis(span.startTimestamp), toleranceMs)
+            assertEquals(span.name, millis(control.events[0].timestamp), millis(span.events[0].timestamp), toleranceMs)
+            assertEquals(span.name, millis(control.endTimestamp!!), millis(span.endTimestamp!!), toleranceMs)
         }
     }
 
@@ -556,14 +521,14 @@ class EmbraceTracerProviderModuleTest {
         val span1 = spanProcessor.spans[0]
 
         assertEquals(3, span1.links.size)
-        assertEquals("END_SESSION_PART", span1.links[0].attributes.get(AttributeKey.stringKey("emb.link_type")))
+        assertEquals("END_SESSION_PART", span1.links[0].attributes["emb.link_type"])
         assertEquals("1111000011110000", span1.links[1].spanContext.spanId)
         assertEquals("22220000222200002222000022220000", span1.links[1].spanContext.traceId)
-        assertEquals(1, span1.links[1].attributes.size())
-        assertEquals("my-link-attr", span1.links[1].attributes.get(AttributeKey.stringKey("link-attr-1")))
+        assertEquals(1, span1.links[1].attributes.size)
+        assertEquals("my-link-attr", span1.links[1].attributes["link-attr-1"])
         assertEquals("6666000066660000", span1.links[2].spanContext.spanId)
         assertEquals("77770000777700007777000077770000", span1.links[2].spanContext.traceId)
-        assertEquals(0, span1.links[2].attributes.size())
+        assertEquals(0, span1.links[2].attributes.size)
     }
 
     @Test
@@ -592,7 +557,7 @@ class EmbraceTracerProviderModuleTest {
 
         val span2 = spanProcessor.spans[1]
         assertEquals(StatusCode.OK, span2.status.statusCode)
-        assertEquals("", span2.status.description)
+        assertNull(span2.status.description)
     }
 
     @Test
@@ -625,7 +590,7 @@ class EmbraceTracerProviderModuleTest {
         val span1 = spanProcessor.spans[0]
 
         assertEquals("my-span", span1.name)
-        assertEquals(SpanKind.INTERNAL, span1.kind)
+        assertEquals(SpanKind.INTERNAL, span1.spanKind)
     }
 
     @Test
@@ -672,7 +637,7 @@ class EmbraceTracerProviderModuleTest {
 
         val span1 = spanProcessor.spans[0]
         assertEquals("my-span", span1.name)
-        assertTrue(span1.hasEnded())
+        assertTrue(span1.isEnded)
     }
 
     @Test

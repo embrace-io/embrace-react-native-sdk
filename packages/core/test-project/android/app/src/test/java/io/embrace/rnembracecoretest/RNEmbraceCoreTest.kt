@@ -8,8 +8,7 @@ import com.facebook.react.bridge.JavaOnlyMap
 import com.facebook.react.bridge.Promise
 import com.facebook.react.common.SystemClock.currentTimeMillis
 import io.embrace.android.embracesdk.Embrace
-import io.embrace.android.embracesdk.internal.ReactNativeInternalInterface
-import io.embrace.android.embracesdk.network.http.HttpMethod
+import io.embrace.android.embracesdk.internal.EmbraceInternalInterface
 import io.embrace.rnembracecore.EmbraceManagerModuleImpl
 import io.opentelemetry.kotlin.context.Context
 import io.opentelemetry.kotlin.export.OperationResultCode
@@ -60,9 +59,12 @@ class RNEmbraceCoreTest {
     @Before
     fun setUp() {
         if (!sdkStarted) {
-            Embrace.addSpanProcessor(spanProcessor)
-            Embrace.addLogRecordProcessor(logProcessor)
-            Embrace.start(RuntimeEnvironment.getApplication())
+            Embrace.start(RuntimeEnvironment.getApplication()) {
+                otel {
+                    addSpanProcessor(spanProcessor)
+                    addLogRecordProcessor(logProcessor)
+                }
+            }
             shadowOf(Looper.getMainLooper()).idle()
             (ProcessLifecycleOwner.get().lifecycle as LifecycleRegistry).handleLifecycleEvent(Lifecycle.Event.ON_START)
             shadowOf(Looper.getMainLooper()).idle()
@@ -74,9 +76,9 @@ class RNEmbraceCoreTest {
         clearInvocations(promise)
     }
 
-    private fun moduleWithInternalInterface(rn: ReactNativeInternalInterface): EmbraceManagerModuleImpl {
+    private fun moduleWithInternalInterface(rn: EmbraceInternalInterface): EmbraceManagerModuleImpl {
         val module = Mockito.spy(EmbraceManagerModuleImpl(mock()))
-        doReturn(rn).whenever(module).reactNativeInternalInterface
+        doReturn(rn).whenever(module).internalInterface
         return module
     }
 
@@ -96,7 +98,7 @@ class RNEmbraceCoreTest {
 
     @Test
     fun initializeReactNativeSDKAppliesEachField() {
-        val rn: ReactNativeInternalInterface = mock()
+        val rn: EmbraceInternalInterface = mock()
 
         val started = moduleWithInternalInterface(rn).initializeReactNativeSDK(
             JavaOnlyMap().apply {
@@ -108,14 +110,14 @@ class RNEmbraceCoreTest {
         )
 
         assertTrue(started)
-        verify(rn).setReactNativeVersionNumber("0.85.0")
-        verify(rn).setReactNativeSdkVersion("8.0.0")
-        verify(rn).setJavaScriptPatchNumber("patch-1")
+        verify(rn).setHostedPlatformVersion("0.85.0")
+        verify(rn).setHostedSdkVersion("8.0.0")
+        verify(rn).addEnvelopeResource("javascript_patch_number", "patch-1")
     }
 
     @Test
     fun initializeReactNativeSDKSkipsMissingFields() {
-        val rn: ReactNativeInternalInterface = mock()
+        val rn: EmbraceInternalInterface = mock()
 
         val started = moduleWithInternalInterface(rn).initializeReactNativeSDK(
             JavaOnlyMap().apply {
@@ -124,15 +126,15 @@ class RNEmbraceCoreTest {
         )
 
         assertTrue(started)
-        verify(rn).setReactNativeSdkVersion("8.0.0")
-        verify(rn, never()).setReactNativeVersionNumber(anyOrNull())
-        verify(rn, never()).setJavaScriptPatchNumber(anyOrNull())
+        verify(rn).setHostedSdkVersion("8.0.0")
+        verify(rn, never()).setHostedPlatformVersion(anyOrNull())
+        verify(rn, never()).addEnvelopeResource(anyOrNull(), anyOrNull())
     }
 
     @Test
     fun initializeReactNativeSDKReturnsTrueWhenASetterThrows() {
-        val rn: ReactNativeInternalInterface = mock {
-            on { setReactNativeVersionNumber(anyOrNull()) } doThrow RuntimeException("setter failed")
+        val rn: EmbraceInternalInterface = mock {
+            on { setHostedPlatformVersion(anyOrNull()) } doThrow RuntimeException("setter failed")
         }
 
         val started = moduleWithInternalInterface(rn).initializeReactNativeSDK(
@@ -148,8 +150,6 @@ class RNEmbraceCoreTest {
 
     @Test
     fun logNetworkRequest() {
-        whenever(embraceModuleSpy.generateW3cTraceparent()).thenReturn("traceparent-log-network-request")
-
         val url = "http://request.com/v1/log/network/request"
         val httpMethod = "GET"
         val startTime = currentTimeMillis().toDouble()
@@ -158,7 +158,6 @@ class RNEmbraceCoreTest {
         val bytesReceived = 199.0
         val statusCode = 200.0
 
-        whenever(embraceModuleSpy.isNetworkSpanForwardingEnabled).thenReturn(true)
         embraceModuleSpy.logNetworkRequest(
             url,
             httpMethod,
@@ -170,56 +169,26 @@ class RNEmbraceCoreTest {
             promise,
         )
 
-        // verify span created with emb.w3c_traceparent in place
         assertEquals(1, spanProcessor.spans.size)
 
-        val spanWithTraceparent = spanProcessor.spans[0]
+        val span = spanProcessor.spans[0]
 
-        assertEquals(
-            "traceparent-log-network-request",
-            spanWithTraceparent.attributes["emb.w3c_traceparent"]
-        )
+        assertNull(span.attributes["emb.w3c_traceparent"])
         assertEquals(
             "http://request.com/v1/log/network/request",
-            spanWithTraceparent.attributes["url.full"]
+            span.attributes["url.full"]
         )
-        assertEquals("200", spanWithTraceparent.attributes["http.response.status_code"])
-        assertEquals("perf.network_request", spanWithTraceparent.attributes["emb.type"])
-        assertEquals("12938", spanWithTraceparent.attributes["http.request.body.size"])
-        assertEquals(
-            HttpMethod.GET.toString(),
-            spanWithTraceparent.attributes["http.request.method"]
-        )
-        assertEquals("199", spanWithTraceparent.attributes["http.response.body.size"])
+        assertEquals(200L, span.attributes["http.response.status_code"])
+        assertEquals("perf.network_request", span.attributes["emb.type"])
+        assertEquals(12938L, span.attributes["http.request.body.size"])
+        assertEquals("GET", span.attributes["http.request.method"])
+        assertEquals(199L, span.attributes["http.response.body.size"])
 
         verify(promise, times(1)).resolve(true)
-
-        whenever(embraceModuleSpy.isNetworkSpanForwardingEnabled).thenReturn(false)
-        embraceModuleSpy.logNetworkRequest(
-            url,
-            httpMethod,
-            startTime,
-            endTime,
-            bytesSent,
-            bytesReceived,
-            statusCode,
-            promise,
-        )
-
-        // `emb.w3c_traceparent` shouldn't be there
-        assertEquals(2, spanProcessor.spans.size)
-
-        val noTraceparentSpan = spanProcessor.spans[1]
-
-        assertNull(noTraceparentSpan.attributes["emb.w3c_traceparent"])
-
-        verify(promise, times(2)).resolve(true)
     }
 
     @Test
     fun logNetworkClientError() {
-        whenever(embraceModuleSpy.generateW3cTraceparent()).thenReturn("traceparent-log-network-client-error")
-
         val url = "http://request.com/v1/log/network/client/error"
         val httpMethod = "POST"
         val startTime = currentTimeMillis().toDouble()
@@ -227,7 +196,6 @@ class RNEmbraceCoreTest {
         val errorType = "Bad Request"
         val errorMessage = "Error message"
 
-        whenever(embraceModuleSpy.isNetworkSpanForwardingEnabled).thenReturn(true)
         embraceModuleSpy.logNetworkClientError(
             url,
             httpMethod,
@@ -238,47 +206,23 @@ class RNEmbraceCoreTest {
             promise,
         )
 
-        // verify span created with `emb.w3c_traceparent` in place
         assertEquals(1, spanProcessor.spans.size)
 
-        val spanWithTraceparent = spanProcessor.spans[0]
+        val span = spanProcessor.spans[0]
 
-        assertEquals("emb-POST /v1/log/network/client/error", spanWithTraceparent.name)
-        assertEquals(
-            "traceparent-log-network-client-error",
-            spanWithTraceparent.attributes["emb.w3c_traceparent"]
-        )
-        assertEquals("failure", spanWithTraceparent.attributes["emb.error_code"])
-        assertEquals("perf.network_request", spanWithTraceparent.attributes["emb.type"])
-        assertEquals("POST", spanWithTraceparent.attributes["http.request.method"])
-        assertEquals("Error message", spanWithTraceparent.attributes["exception.message"])
-        assertEquals("Bad Request", spanWithTraceparent.attributes["error.type"])
+        assertEquals("emb-POST /v1/log/network/client/error", span.name)
+        assertNull(span.attributes["emb.w3c_traceparent"])
+        assertEquals("failure", span.attributes["emb.error_code"])
+        assertEquals("perf.network_request", span.attributes["emb.type"])
+        assertEquals("POST", span.attributes["http.request.method"])
+        assertEquals("Error message", span.attributes["exception.message"])
+        assertEquals("Bad Request", span.attributes["error.type"])
         assertEquals(
             "http://request.com/v1/log/network/client/error",
-            spanWithTraceparent.attributes["url.full"]
+            span.attributes["url.full"]
         )
 
         verify(promise, times(1)).resolve(true)
-
-        whenever(embraceModuleSpy.isNetworkSpanForwardingEnabled).thenReturn(false)
-        embraceModuleSpy.logNetworkClientError(
-            url,
-            httpMethod,
-            startTime,
-            endTime,
-            errorType,
-            errorMessage,
-            promise,
-        )
-
-        // `emb.w3c_traceparent` shouldn't be there
-        assertEquals(2, spanProcessor.spans.size)
-
-        val noTraceparentSpan = spanProcessor.spans[1]
-
-        assertNull(noTraceparentSpan.attributes["emb.w3c_traceparent"])
-
-        verify(promise, times(2)).resolve(true)
     }
 
     @Test
@@ -509,6 +453,30 @@ class RNEmbraceCoreTest {
     }
 
     @Test
+    fun getLastRunEndStateResolvesTheJsValue() {
+        val statePromise: Promise = mock()
+
+        embraceModuleSpy.getLastRunEndState(statePromise)
+
+        verify(statePromise).resolve("CLEAN_EXIT")
+    }
+
+    @Test
+    fun userPersonasAreRejected() {
+        val personaPromise: Promise = mock()
+        val message = "User personas are not supported by the Embrace Android SDK"
+
+        embraceModuleSpy.addUserPersona("persona", personaPromise)
+        embraceModuleSpy.clearUserPersona("persona", personaPromise)
+        embraceModuleSpy.clearAllUserPersonas(personaPromise)
+
+        verify(personaPromise).reject("ADD_USER_PERSONA_ERROR", message)
+        verify(personaPromise).reject("CLEAR_USER_PERSONA_ERROR", message)
+        verify(personaPromise).reject("CLEAR_ALL_USER_PERSONAS_ERROR", message)
+        verify(personaPromise, never()).resolve(anyOrNull())
+    }
+
+    @Test
     fun addUserSessionPropertyRejectsAnInvalidScope() {
         val scopePromise: Promise = mock()
 
@@ -528,7 +496,7 @@ class RNEmbraceCoreTest {
         spanProcessor.spans.single { it.name == "emb-session" && it.attributes["emb.user_session_id"] == userSessionId }
 }
 
-private class TestSpanProcessor : SpanProcessor {
+class TestSpanProcessor : SpanProcessor {
     val spans = CopyOnWriteArrayList<ReadableSpan>()
 
     override fun onStart(span: ReadWriteSpan, parentContext: Context) {}

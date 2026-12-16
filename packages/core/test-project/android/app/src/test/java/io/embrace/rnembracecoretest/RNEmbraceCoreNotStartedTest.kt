@@ -2,7 +2,7 @@ package io.embrace.rnembracecoretest
 
 import com.facebook.react.bridge.JavaOnlyMap
 import io.embrace.android.embracesdk.Embrace
-import io.embrace.android.embracesdk.internal.ReactNativeInternalInterface
+import io.embrace.android.embracesdk.internal.EmbraceInternalInterface
 import io.embrace.rnembracecore.EmbraceManagerModuleImpl
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -20,9 +20,9 @@ import org.robolectric.annotation.Config
 class RNEmbraceCoreNotStartedTest {
     @Test
     fun initializeReactNativeSDKWhenNotStarted() {
-        val rn: ReactNativeInternalInterface = mock()
+        val rn: EmbraceInternalInterface = mock()
         val module = Mockito.spy(EmbraceManagerModuleImpl(mock()))
-        doReturn(rn).whenever(module).reactNativeInternalInterface
+        doReturn(rn).whenever(module).internalInterface
 
         val started = module.initializeReactNativeSDK(
             JavaOnlyMap().apply {
