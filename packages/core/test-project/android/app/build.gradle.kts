@@ -117,6 +117,13 @@ android {
  */
 val jscFlavor = "org.webkit:android-jsc:+"
 
+repositories {
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter { includeGroup("io.embrace") }
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

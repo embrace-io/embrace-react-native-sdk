@@ -128,7 +128,7 @@ function enforceEmbraceMetadata({Yarn}) {
 
     workspace.set("embrace", {
       iosVersion: "7.2.0",
-      androidVersion: "9.5.0",
+      androidVersion: "9.6.0-SNAPSHOT",
       otelSwiftVersion: "2.1.1",
     });
   }

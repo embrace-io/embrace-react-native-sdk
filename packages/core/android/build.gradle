@@ -5,6 +5,11 @@ buildscript {
   repositories {
     google()
     mavenCentral()
+    mavenLocal {
+      content {
+        includeGroup "io.embrace"
+      }
+    }
   }
 
   dependencies {
@@ -79,6 +84,10 @@ android {
 repositories {
   mavenCentral()
   google()
+  exclusiveContent {
+    forRepository { mavenLocal() }
+    filter { includeGroup "io.embrace" }
+  }
 }
 
 def kotlin_version = getExtOrDefault("kotlinVersion")
