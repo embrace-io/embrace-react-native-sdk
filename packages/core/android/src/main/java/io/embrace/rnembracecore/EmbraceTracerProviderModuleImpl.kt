@@ -7,19 +7,17 @@ import com.facebook.react.bridge.ReadableType
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.bridge.WritableNativeMap
 import io.embrace.android.embracesdk.Embrace
-import io.embrace.android.embracesdk.otel.java.getJavaOpenTelemetry
-import io.opentelemetry.api.common.AttributeKey
-import io.opentelemetry.api.common.Attributes
-import io.opentelemetry.api.common.AttributesBuilder
-import io.opentelemetry.api.trace.Span
-import io.opentelemetry.api.trace.SpanContext
-import io.opentelemetry.api.trace.SpanKind
-import io.opentelemetry.api.trace.StatusCode
-import io.opentelemetry.api.trace.TraceFlags
-import io.opentelemetry.api.trace.TraceState
-import io.opentelemetry.api.trace.Tracer
-import io.opentelemetry.api.trace.TracerProvider
-import io.opentelemetry.context.Context
+import io.opentelemetry.kotlin.ExperimentalApi
+import io.opentelemetry.kotlin.attributes.AttributesMutator
+import io.opentelemetry.kotlin.context.rootContext
+import io.opentelemetry.kotlin.tracing.Span
+import io.opentelemetry.kotlin.tracing.SpanContext
+import io.opentelemetry.kotlin.tracing.SpanKind
+import io.opentelemetry.kotlin.tracing.SpanLinkCreator
+import io.opentelemetry.kotlin.tracing.StatusData
+import io.opentelemetry.kotlin.tracing.Tracer
+import io.opentelemetry.kotlin.tracing.TracerProvider
+import io.opentelemetry.kotlin.tracing.createSpanContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.logging.Logger
@@ -53,6 +51,7 @@ private const val MAX_STORED_SPANS = 10000
 // produce nonsense timestamps
 private const val MAX_TIME_MS = 9_223_372_036_000.0
 
+@OptIn(ExperimentalApi::class)
 class EmbraceTracerProviderModuleImpl(
     private val writableMapBuilder: WritableMapBuilder = WritableNativeMapBuilder(),
     private var tracerProvider: TracerProvider? = null
@@ -71,56 +70,46 @@ class EmbraceTracerProviderModuleImpl(
      * actual OTEL API objects
      */
 
-    private fun putArrayAttribute(builder: AttributesBuilder, key: String, array: ReadableArray) {
+    private fun AttributesMutator.setArrayAttribute(key: String, array: ReadableArray) {
         if (array.size() == 0) {
-            builder.put(AttributeKey.stringArrayKey(key), emptyList())
+            setStringListAttribute(key, emptyList())
             return
         }
 
         val indices = 0 until array.size()
         val elementType = indices.map { array.getType(it) }.distinct().singleOrNull()
         when (elementType) {
-            ReadableType.Boolean -> builder.put(AttributeKey.booleanArrayKey(key), indices.map { array.getBoolean(it) })
-            ReadableType.Number -> builder.put(AttributeKey.doubleArrayKey(key), indices.map { array.getDouble(it) })
-            ReadableType.String -> builder.put(AttributeKey.stringArrayKey(key), indices.mapNotNull { array.getString(it) })
+            ReadableType.Boolean -> setBooleanListAttribute(key, indices.map { array.getBoolean(it) })
+            ReadableType.Number -> setDoubleListAttribute(key, indices.map { array.getDouble(it) })
+            ReadableType.String -> setStringListAttribute(key, indices.mapNotNull { array.getString(it) })
             else -> log.warning("invalid attribute value for key: $key")
         }
     }
 
-    private fun attributesFromReadableMap(map: ReadableMap): Attributes {
+    private fun AttributesMutator.setAttributes(map: ReadableMap) {
         val it = map.keySetIterator()
-        val builder = Attributes.builder()
 
         while (it.hasNextKey()) {
             val key = it.nextKey()
             val type = map.getType(key)
 
             when (type) {
-                ReadableType.Boolean -> builder.put(key, map.getBoolean(key))
-                ReadableType.Number -> builder.put(key, map.getDouble(key))
-                ReadableType.String -> builder.put(key, map.getString(key) ?: "")
-                ReadableType.Array -> map.getArray(key)?.let { array -> putArrayAttribute(builder, key, array) }
+                ReadableType.Boolean -> setBooleanAttribute(key, map.getBoolean(key))
+                ReadableType.Number -> setDoubleAttribute(key, map.getDouble(key))
+                ReadableType.String -> setStringAttribute(key, map.getString(key) ?: "")
+                ReadableType.Array -> map.getArray(key)?.let { array -> setArrayAttribute(key, array) }
                 else -> {
                     log.warning("invalid attribute value for key: $key")
                 }
             }
         }
-
-        return builder.build()
     }
 
     private fun spanContextFromReadableMap(map: ReadableMap): SpanContext {
         val traceId = map.getString(SPAN_CONTEXT_TRACE_ID_KEY) ?: ""
         val spanId = map.getString(SPAN_CONTEXT_SPAN_ID_KEY) ?: ""
 
-        val spanContext = SpanContext.create(
-            traceId,
-            spanId,
-            TraceFlags.getDefault(),
-            TraceState.getDefault()
-        )
-
-        return spanContext
+        return createSpanContext(traceId, spanId)
     }
 
     private fun spanContextToWritableMap(spanContext: SpanContext?): WritableMap {
@@ -132,23 +121,35 @@ class EmbraceTracerProviderModuleImpl(
         return map
     }
 
+    private fun SpanLinkCreator.addLinks(links: ReadableArray) {
+        for (i in 0..links.size() - 1) {
+            val link = links.getMap(i)
+            val linkSpanContext = link?.getMap(LINK_SPAN_CONTEXT_KEY) ?: continue
+            val linkAttributes = link?.getMap(LINK_ATTRIBUTES_KEY)
+
+            addLink(spanContextFromReadableMap(linkSpanContext)) {
+                linkAttributes?.let { setAttributes(it) }
+            }
+        }
+    }
+
     private fun getTracerKey(name: String, version: String, schemaUrl: String): String {
         return "$name $version $schemaUrl"
     }
 
     /**
-     * Returns the time as whole epoch milliseconds, or null for 0 (no time given) and for any value
+     * Returns the time as epoch nanoseconds, or 0 for 0 (no time given) and for any value
      * that is not a sane timestamp, so callers fall back to the current time either way
      */
-    private fun validTimeMs(time: Double): Long? {
+    private fun validTimeNanos(time: Double): Long {
         val ms = if (time.isFinite() && time <= MAX_TIME_MS) time.toLong() else 0L
         if (ms <= 0L) {
             if (time != 0.0) {
                 log.warning("invalid time $time, using the current time")
             }
-            return null
+            return 0L
         }
-        return ms
+        return TimeUnit.MILLISECONDS.toNanos(ms)
     }
 
     private fun getSpan(spanBridgeId: String): Span? {
@@ -170,7 +171,7 @@ class EmbraceTracerProviderModuleImpl(
                 return
             }
 
-            tracerProvider = Embrace.getJavaOpenTelemetry().tracerProvider
+            tracerProvider = Embrace.getOpenTelemetry().tracerProvider
         }
 
         val id = getTracerKey(name, version, schemaUrl)
@@ -180,17 +181,7 @@ class EmbraceTracerProviderModuleImpl(
             return
         }
 
-        val builder = tracerProvider?.tracerBuilder(name)
-
-        if (version != "") {
-            builder?.setInstrumentationVersion(version)
-        }
-
-        if (schemaUrl != "") {
-            builder?.setSchemaUrl(schemaUrl)
-        }
-
-        val tracer = builder?.build()
+        val tracer = tracerProvider?.getTracer(name, version.ifEmpty { null }, schemaUrl.ifEmpty { null })
 
         if (tracer != null) {
             tracers[id] = tracer
@@ -218,53 +209,27 @@ class EmbraceTracerProviderModuleImpl(
             return
         }
 
-        val spanBuilder = tracer.spanBuilder(name)
-
-        // Set kind
+        var spanKind = SpanKind.INTERNAL
         if (kind.isNotEmpty()) {
             try {
-                spanBuilder.setSpanKind(SpanKind.valueOf(kind))
+                spanKind = SpanKind.valueOf(kind)
             } catch (e: IllegalArgumentException) {
                 log.warning("invalid kind for startSpan: $kind")
             }
         }
 
-        // Set time
-        validTimeMs(time)?.let { spanBuilder.setStartTimestamp(it, TimeUnit.MILLISECONDS) }
-
-        // Set attributes
-        spanBuilder.setAllAttributes(attributesFromReadableMap(attributes))
-
-        // Set links
-        for (i in 0..links.size() - 1) {
-            val link = links.getMap(i)
-            val linkSpanContext = link?.getMap(LINK_SPAN_CONTEXT_KEY) ?: continue
-            val linkAttributes = link?.getMap(LINK_ATTRIBUTES_KEY)
-
-            if (linkAttributes == null) {
-                val spanContext = spanContextFromReadableMap(linkSpanContext)
-                spanBuilder.addLink(spanContext)
-            } else {
-                spanBuilder.addLink(spanContextFromReadableMap(linkSpanContext), attributesFromReadableMap(linkAttributes))
-            }
-        }
-
-        // Set parent
-        if (parentId.isEmpty()) {
-            spanBuilder.setNoParent()
-        } else {
-            val parent = getSpan(parentId)
-            if (parent != null) {
-                spanBuilder.setParent(parent.storeInContext(Context.root()))
-            }
-        }
+        val parent = if (parentId.isEmpty()) null else getSpan(parentId)
+        val parentContext = if (parent == null) rootContext() else rootContext().storeSpan(parent)
 
         if (activeSpans.size > MAX_STORED_SPANS) {
             val msg = "too many active spans being tracked, ignoring"
             log.warning(msg)
             promise.reject("START_SPAN", msg)
         } else {
-            val span = spanBuilder.startSpan()
+            val span = tracer.startSpan(name, parentContext, spanKind, validTimeNanos(time)) {
+                setAttributes(attributes)
+                addLinks(links)
+            }
             activeSpans[spanBridgeId] = span
             promise.resolve(spanContextToWritableMap(span.spanContext))
         }
@@ -272,62 +237,46 @@ class EmbraceTracerProviderModuleImpl(
 
     fun setAttributes(spanBridgeId: String, attributes: ReadableMap) {
         val span = getSpan(spanBridgeId) ?: return
-        span.setAllAttributes(attributesFromReadableMap(attributes))
+        span.setAttributes(attributes)
     }
 
     fun addEvent(spanBridgeId: String, eventName: String, attributes: ReadableMap, time: Double) {
         val span = getSpan(spanBridgeId) ?: return
 
-        val timeMs = validTimeMs(time)
-        if (timeMs != null) {
-            span.addEvent(eventName, attributesFromReadableMap(attributes), timeMs, TimeUnit.MILLISECONDS)
-        } else {
-            span.addEvent(eventName, attributesFromReadableMap(attributes))
+        span.addEvent(eventName, validTimeNanos(time)) {
+            setAttributes(attributes)
         }
     }
 
     fun addLinks(spanBridgeId: String, links: ReadableArray) {
         val span = getSpan(spanBridgeId) ?: return
-        for (i in 0..links.size() - 1) {
-            val link = links.getMap(i)
-            val linkSpanContext = link?.getMap(LINK_SPAN_CONTEXT_KEY) ?: continue
-            val linkAttributes = link?.getMap(LINK_ATTRIBUTES_KEY)
-
-            if (linkAttributes == null) {
-                span.addLink(spanContextFromReadableMap(linkSpanContext))
-            } else {
-                span.addLink(spanContextFromReadableMap(linkSpanContext), attributesFromReadableMap(linkAttributes))
-            }
-        }
+        span.addLinks(links)
     }
 
     fun setStatus(spanBridgeId: String, status: ReadableMap) {
         val span = getSpan(spanBridgeId) ?: return
         val statusCode = status.getString(SPAN_STATUS_CODE_KEY) ?: return
-        val message = status.getString(SPAN_STATUS_MESSAGE_KEY) ?: ""
+        val message = status.getString(SPAN_STATUS_MESSAGE_KEY)
 
-        try {
-            if (message.isEmpty()) {
-                span.setStatus(StatusCode.valueOf(statusCode))
-            } else {
-                span.setStatus(StatusCode.valueOf(statusCode), message)
-            }
-        } catch (e: IllegalArgumentException) {
-            log.warning("invalid statusCode for setStatus: $statusCode")
+        when (statusCode) {
+            "UNSET" -> span.setStatus(StatusData.Unset)
+            "OK" -> span.setStatus(StatusData.Ok)
+            "ERROR" -> span.setStatus(StatusData.Error(message))
+            else -> log.warning("invalid statusCode for setStatus: $statusCode")
         }
     }
 
     fun updateName(spanBridgeId: String, name: String) {
         val span = getSpan(spanBridgeId) ?: return
-        span.updateName(name)
+        span.setName(name)
     }
 
     fun endSpan(spanBridgeId: String, endTime: Double) {
         val span = getSpan(spanBridgeId) ?: return
 
-        val endTimeMs = validTimeMs(endTime)
-        if (endTimeMs != null) {
-            span.end(endTimeMs, TimeUnit.MILLISECONDS)
+        val endTimeNanos = validTimeNanos(endTime)
+        if (endTimeNanos > 0L) {
+            span.end(endTimeNanos)
         } else {
             span.end()
         }
