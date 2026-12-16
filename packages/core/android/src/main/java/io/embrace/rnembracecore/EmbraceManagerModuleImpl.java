@@ -13,9 +13,12 @@ import io.embrace.android.embracesdk.Embrace;
 import io.embrace.android.embracesdk.PropertyScope;
 import io.embrace.android.embracesdk.Severity;
 import io.embrace.android.embracesdk.internal.EmbraceInternalApi;
-import io.embrace.android.embracesdk.internal.ReactNativeInternalInterface;
+import io.embrace.android.embracesdk.internal.EmbraceInternalInterface;
+import io.embrace.android.embracesdk.logs.LogDsl;
 import io.embrace.android.embracesdk.network.EmbraceNetworkRequest;
 import io.embrace.android.embracesdk.network.http.HttpMethod;
+import kotlin.Unit;
+import kotlin.jvm.functions.Function1;
 
 public class EmbraceManagerModuleImpl {
     public static final String NAME = "EmbraceManager";
@@ -23,6 +26,8 @@ public class EmbraceManagerModuleImpl {
     private static final String REACT_NATIVE_VERSION_KEY = "reactNativeVersion";
     private static final String SDK_VERSION_KEY = "sdkVersion";
     private static final String JAVASCRIPT_PATCH_NUMBER_KEY = "javaScriptPatchNumber";
+    private static final String JAVASCRIPT_PATCH_NUMBER_RESOURCE = "javascript_patch_number";
+    private static final String USER_PERSONAS_UNSUPPORTED = "User personas are not supported by the Embrace Android SDK";
 
     private final ReactApplicationContext context;
 
@@ -36,18 +41,18 @@ public class EmbraceManagerModuleImpl {
         }
 
         try {
-            ReactNativeInternalInterface rn = getReactNativeInternalInterface();
+            EmbraceInternalInterface rn = getInternalInterface();
 
             if (config.hasKey(REACT_NATIVE_VERSION_KEY)) {
-                rn.setReactNativeVersionNumber(config.getString(REACT_NATIVE_VERSION_KEY));
+                rn.setHostedPlatformVersion(config.getString(REACT_NATIVE_VERSION_KEY));
             }
 
             if (config.hasKey(SDK_VERSION_KEY)) {
-                rn.setReactNativeSdkVersion(config.getString(SDK_VERSION_KEY));
+                rn.setHostedSdkVersion(config.getString(SDK_VERSION_KEY));
             }
 
-            if (config.hasKey(JAVASCRIPT_PATCH_NUMBER_KEY)) {
-                rn.setJavaScriptPatchNumber(config.getString(JAVASCRIPT_PATCH_NUMBER_KEY));
+            if (config.hasKey(JAVASCRIPT_PATCH_NUMBER_KEY) && !config.isNull(JAVASCRIPT_PATCH_NUMBER_KEY)) {
+                rn.addEnvelopeResource(JAVASCRIPT_PATCH_NUMBER_RESOURCE, config.getString(JAVASCRIPT_PATCH_NUMBER_KEY));
             }
         } catch(Exception e) {
             Log.e("Embrace", "Error setting React Native metadata", e);
@@ -55,8 +60,8 @@ public class EmbraceManagerModuleImpl {
         return true;
     }
 
-    public ReactNativeInternalInterface getReactNativeInternalInterface() {
-        return EmbraceInternalApi.INSTANCE.getReactNativeInternalInterface();
+    public EmbraceInternalInterface getInternalInterface() {
+        return EmbraceInternalApi.INSTANCE.getInternalInterface();
     }
 
     public void setUserIdentifier(String userIdentifier, Promise promise) {
@@ -70,7 +75,7 @@ public class EmbraceManagerModuleImpl {
 
     public void clearUserIdentifier(Promise promise) {
         try {
-            Embrace.INSTANCE.clearUserIdentifier();
+            Embrace.INSTANCE.setUserIdentifier(null);
             promise.resolve(true);
         } catch(Exception e) {
             promise.reject("CLEAR_USER_IDENTIFIER_ERROR", "Error clearing user identifier", e);
@@ -87,30 +92,15 @@ public class EmbraceManagerModuleImpl {
     }
 
     public void addUserPersona(String persona, Promise promise) {
-        try {
-            Embrace.INSTANCE.addUserPersona(persona);
-            promise.resolve(true);
-        } catch(Exception e) {
-            promise.reject("ADD_USER_PERSONA_ERROR", "Error adding user persona", e);
-        }
+        promise.reject("ADD_USER_PERSONA_ERROR", USER_PERSONAS_UNSUPPORTED);
     }
 
     public void clearUserPersona(String persona, Promise promise) {
-        try {
-            Embrace.INSTANCE.clearUserPersona(persona);
-            promise.resolve(true);
-        } catch(Exception e) {
-            promise.reject("CLEAR_USER_PERSONA_ERROR", "Error clearing user persona", e);
-        }
+        promise.reject("CLEAR_USER_PERSONA_ERROR", USER_PERSONAS_UNSUPPORTED);
     }
 
     public void clearAllUserPersonas(Promise promise) {
-        try {
-            Embrace.INSTANCE.clearAllUserPersonas();
-            promise.resolve(true);
-        } catch(Exception e) {
-            promise.reject("CLEAR_ALL_USER_PERSONAS_ERROR", "Error clearing all user personas", e);
-        }
+        promise.reject("CLEAR_ALL_USER_PERSONAS_ERROR", USER_PERSONAS_UNSUPPORTED);
     }
 
     public void logMessageWithSeverityAndProperties(String message, String severity, ReadableMap properties,
@@ -127,7 +117,7 @@ public class EmbraceManagerModuleImpl {
                 }
             }
 
-            Embrace.INSTANCE.logMessage(message, severityValue, propValue);
+            Embrace.INSTANCE.logMessage(message, severityValue, propValue, (Function1<LogDsl, Unit>) null);
             promise.resolve(true);
         } catch (Exception e) {
             Log.e("Embrace", "Error logging message", e);
@@ -138,11 +128,11 @@ public class EmbraceManagerModuleImpl {
     private Severity getSeverityByString(String severity) {
         switch (severity) {
             case "info":
-                return Severity.INFO;
+                return Severity.Info;
             case "warning":
-                return Severity.WARNING;
+                return Severity.Warning;
             default:
-                return Severity.ERROR;
+                return Severity.Error;
         }
     }
 
@@ -156,7 +146,7 @@ public class EmbraceManagerModuleImpl {
                 props.put("emb.stacktrace.rn", javascriptStackTrace);
             }
 
-            Embrace.INSTANCE.logMessage(message, Severity.ERROR, props);
+            Embrace.INSTANCE.logMessage(message, Severity.Error, props, (Function1<LogDsl, Unit>) null);
             promise.resolve(true);
         } catch(Exception e) {
             promise.reject("LOG_HANDLED_ERROR_ERROR", "Error logging handled error", e);
@@ -165,7 +155,7 @@ public class EmbraceManagerModuleImpl {
 
     public void logUnhandledJSException(String name, String message, String type, String stacktrace, Promise promise) {
         try {
-            getReactNativeInternalInterface().logUnhandledJsException(name, message, type, stacktrace);
+            getInternalInterface().logUnhandledJsException(name, message, type, stacktrace);
             promise.resolve(true);
         } catch(Exception e) {
             promise.reject("LOG_UNHANDLED_JS_EXCEPTION_ERROR", "Error logging unhandled JS exception", e);
@@ -174,7 +164,7 @@ public class EmbraceManagerModuleImpl {
 
     public void setJavaScriptPatchNumber(String number, Promise promise) {
         try {
-            getReactNativeInternalInterface().setJavaScriptPatchNumber(number);
+            getInternalInterface().addEnvelopeResource(JAVASCRIPT_PATCH_NUMBER_RESOURCE, number);
             promise.resolve(true);
         } catch(Exception e) {
             promise.reject("SET_JS_PATCH_ERROR", "Error setting JavaScript patch number", e);
@@ -183,7 +173,7 @@ public class EmbraceManagerModuleImpl {
 
     public void setJavaScriptBundlePath(String path, Promise promise) {
         try {
-            getReactNativeInternalInterface().setJavaScriptBundleUrl(this.context.getApplicationContext(), path);
+            getInternalInterface().setJavaScriptBundleUrl(path);
             promise.resolve(true);
         } catch(Exception e) {
             promise.reject("SET_JS_BUNDLE_PATH_ERROR", "Error setting JavaScript bundle path", e);
@@ -210,11 +200,11 @@ public class EmbraceManagerModuleImpl {
         }
         switch (scope) {
             case "userSession":
-                return PropertyScope.USER_SESSION;
+                return PropertyScope.UserSession;
             case "process":
-                return PropertyScope.PROCESS;
+                return PropertyScope.Process;
             case "permanent":
-                return PropertyScope.PERMANENT;
+                return PropertyScope.Permanent;
             default:
                 return null;
         }
@@ -248,7 +238,16 @@ public class EmbraceManagerModuleImpl {
 
     public void getLastRunEndState(Promise promise) {
         try {
-            promise.resolve(Embrace.INSTANCE.getLastRunEndState().name());
+            switch (Embrace.INSTANCE.getLastRunEndState()) {
+                case Crash:
+                    promise.resolve("CRASH");
+                    break;
+                case CleanExit:
+                    promise.resolve("CLEAN_EXIT");
+                    break;
+                default:
+                    promise.resolve("INVALID");
+            }
         } catch(Exception e) {
             Log.e("Embrace", "Error getting the last run end state", e);
             promise.reject("GET_LAST_RUN_END_STATE_ERROR", "Error getting last run end state", e);
@@ -290,7 +289,7 @@ public class EmbraceManagerModuleImpl {
                     (int) bytesReceived,
                     (int) statusCode,
                     null,
-                    isNetworkSpanForwardingEnabled() ? generateW3cTraceparent() : null,
+                    null,
                     null
             ));
 
@@ -324,7 +323,7 @@ public class EmbraceManagerModuleImpl {
                     errorType,
                     errorMessage,
                     null,
-                    isNetworkSpanForwardingEnabled() ? generateW3cTraceparent() : null,
+                    null,
                     null
             ));
             promise.resolve(true);
@@ -332,14 +331,6 @@ public class EmbraceManagerModuleImpl {
             promise.reject("LOG_NETWORK_CLIENT_ERROR_ERROR", "Error logging network client error", e);
         }
 
-    }
-
-    public boolean isNetworkSpanForwardingEnabled() {
-        return getReactNativeInternalInterface().isNetworkSpanForwardingEnabled();
-    }
-
-    public String generateW3cTraceparent() {
-        return Embrace.INSTANCE.generateW3cTraceparent();
     }
 
     private HttpMethod parseMethodFromString(String httpMethod) {
