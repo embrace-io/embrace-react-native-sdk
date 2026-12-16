@@ -126,10 +126,22 @@ dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 }
 
+repositories {
+    exclusiveContent {
+        forRepository { mavenLocal() }
+        filter { includeGroup "io.embrace" }
+    }
+}
+
 buildscript {
     repositories {
         mavenCentral()
         google()
+        mavenLocal {
+            content {
+                includeGroup "io.embrace"
+            }
+        }
     }
     dependencies {
         classpath "io.embrace:embrace-gradle-plugin:${findProject(':embrace-io_react-native').properties['emb_android_sdk']}"
