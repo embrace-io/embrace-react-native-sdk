@@ -23,6 +23,7 @@ import io.opentelemetry.context.Context
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.logging.Logger
+import kotlin.math.abs
 
 /**
  * Needed so WritableNativeMap can be swapped out for JavaOnlyMap during testing as the former
@@ -53,9 +54,15 @@ private const val MAX_STORED_SPANS = 10000
 // produce nonsense timestamps
 private const val MAX_TIME_MS = 9_223_372_036_000.0
 
+// Both clocks read whole milliseconds, so with no clock change between them their difference still reads -1, 0
+// or +1 ms. An offset below 2 ms is that rounding noise, not a clock change
+private const val MIN_CLOCK_OFFSET_MS = 2L
+
 class EmbraceTracerProviderModuleImpl(
     private val writableMapBuilder: WritableMapBuilder = WritableNativeMapBuilder(),
-    private var tracerProvider: TracerProvider? = null
+    private var tracerProvider: TracerProvider? = null,
+    private val sdkClockMs: () -> Long = { Embrace.getSdkCurrentTimeMs() },
+    private val wallClockMs: () -> Long = { System.currentTimeMillis() }
 ) {
     companion object {
         const val NAME = "EmbraceTracerProvider"
@@ -137,18 +144,31 @@ class EmbraceTracerProviderModuleImpl(
     }
 
     /**
-     * Returns the time as whole epoch milliseconds, or null for 0 (no time given) and for any value
-     * that is not a sane timestamp, so callers fall back to the current time either way
+     * Returns the time as whole epoch milliseconds in the SDK's clock, or null for 0 (no time
+     * given) and for any value that is not a sane timestamp, so callers fall back to the current
+     * time either way
      */
     private fun validTimeMs(time: Double): Long? {
         val ms = if (time.isFinite() && time <= MAX_TIME_MS) time.toLong() else 0L
-        if (ms <= 0L) {
+        // A time near either end of the range can leave it once corrected, so it's checked again
+        val sdkMs = if (ms > 0L) toSdkClock(ms) else 0L
+        if (sdkMs <= 0L || sdkMs > MAX_TIME_MS) {
             if (time != 0.0) {
                 log.warning("invalid time $time, using the current time")
             }
             return null
         }
-        return ms
+        return sdkMs
+    }
+
+    /**
+     * Shifts a JS wall-clock time into the SDK's clock, which anchors to the wall clock once per
+     * process and ignores later changes. Both clocks advance together, so the offset read on
+     * arrival still applies after bridge delay unless the wall clock stepped in between
+     */
+    private fun toSdkClock(timeMs: Long): Long {
+        val offset = sdkClockMs() - wallClockMs()
+        return if (abs(offset) >= MIN_CLOCK_OFFSET_MS) timeMs + offset else timeMs
     }
 
     private fun getSpan(spanBridgeId: String): Span? {
