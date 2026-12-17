@@ -3,19 +3,28 @@ import {HrTime, TimeInput} from "@opentelemetry/api";
 import {isAttributes, normalizeTime} from "../tracerProvider/util";
 
 describe("normalizeTime", () => {
+  const NOW = 1765987200000;
+
   let warn: jest.SpyInstance;
 
   beforeEach(() => {
     warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.spyOn(Date, "now").mockReturnValue(NOW);
   });
 
   afterEach(() => {
-    warn.mockRestore();
+    jest.restoreAllMocks();
   });
 
+  it.each([undefined, 0])(
+    "uses the current time when given %p",
+    (timeInput?: TimeInput) => {
+      expect(normalizeTime(timeInput)).toBe(NOW);
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
   it.each([
-    {timeInput: undefined, expected: 0},
-    {timeInput: 0, expected: 0},
     {timeInput: 1718306365001, expected: 1718306365001},
     {
       timeInput: new Date(Date.UTC(2024, 5, 13, 19, 19, 25, 1)),
@@ -47,16 +56,19 @@ describe("normalizeTime", () => {
     ["1718306365", "1000000"],
     "1718306365001",
     BigInt(1718306365001),
-  ])("rejects %p with a warning", (timeInput: unknown) => {
-    expect(normalizeTime(timeInput as TimeInput)).toBe(0);
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      `[Embrace] received invalid time input '${String(timeInput)}', using the current time instead`,
-    );
-  });
+  ])(
+    "rejects %p with a warning and uses the current time",
+    (timeInput: unknown) => {
+      expect(normalizeTime(timeInput as TimeInput)).toBe(NOW);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        `[Embrace] received invalid time input '${String(timeInput)}', using the current time instead`,
+      );
+    },
+  );
 
   it("rejects a value that cannot be converted to a string with a warning", () => {
-    expect(normalizeTime(Object.create(null) as TimeInput)).toBe(0);
+    expect(normalizeTime(Object.create(null) as TimeInput)).toBe(NOW);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
       "[Embrace] received invalid time input 'object', using the current time instead",
@@ -135,7 +147,7 @@ describe("normalizeTime with performance.now() values", () => {
         value as unknown as Performance,
       );
 
-      expect(normalizeTime(40000)).toBe(0);
+      expect(normalizeTime(40000)).toBe(Date.now());
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(
         "[Embrace] received invalid time input '40000', using the current time instead",
