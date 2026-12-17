@@ -39,14 +39,14 @@ const numberToEpochMilliseconds = (time: number): number => {
 /**
  * Several different primitive types are valid as TimeInput, normalize to a whole number of epoch milliseconds
  * to simplify communication with the native modules. normalizeTime treats a number below 1e11 as a performance.now()
- * value, and any other number, a Date or an HrTime as epoch time. `0` means no time was given and the native side
- * uses the current time; invalid input is replaced by `0` with a warning.
+ * value, and any other number, a Date or an HrTime as epoch time. When no time is supplied or the input is invalid it
+ * returns the current time.
  *
  * See https://reactnative.dev/docs/native-modules-android#argument-types and https://reactnative.dev/docs/native-modules-ios#argument-types
  */
 const normalizeTime = (time?: TimeInput): number => {
   if (time === undefined || time === 0) {
-    return 0;
+    return Date.now();
   }
 
   // Anything that is not a number, a Date or an HrTime stays 0 and is rejected below
@@ -80,7 +80,7 @@ const normalizeTime = (time?: TimeInput): number => {
   logger.warn(
     `received invalid time input '${received}', using the current time instead`,
   );
-  return 0;
+  return Date.now();
 };
 
 /**
