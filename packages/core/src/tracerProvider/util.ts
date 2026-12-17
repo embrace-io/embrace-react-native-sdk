@@ -6,10 +6,41 @@ import {logger} from "../utils/EmbraceLogger";
 // the date to integer nanoseconds is a fatal error in Swift.
 const MAX_EPOCH_MILLISECONDS = 9_223_372_036_000;
 
+// normalizeTime treats a number below this as a performance.now() value instead of epoch milliseconds. As epoch
+// milliseconds, 1e11 is March 1973. As a performance.now() value, which React Native measures from device boot, it
+// is more than three years of uptime.
+const PERFORMANCE_NOW_CUTOFF = 1e11;
+
+/**
+ * Converts a number to epoch milliseconds. A number below PERFORMANCE_NOW_CUTOFF is considered a performance.now()
+ * value, so this subtracts its age from Date.now() rather than relying on performance.timeOrigin, which React Native
+ * lacks before 0.82. Returns 0 when performance.now() is unavailable, so normalizeTime rejects it.
+ *
+ * Note that performance.now() doesn't count sleep on Android, or on iOS from React Native 0.86, so if the device
+ * sleeps between capturing the value and passing it in here, the result will be off by the length of the sleep.
+ */
+const numberToEpochMilliseconds = (time: number): number => {
+  // Numbers at or above the cutoff are considered epoch milliseconds. Zero, negative and NaN values are returned
+  // unchanged so normalizeTime rejects them with a warning.
+  if (!(time > 0 && time < PERFORMANCE_NOW_CUTOFF)) {
+    return time;
+  }
+
+  if (
+    typeof performance === "undefined" ||
+    typeof performance.now !== "function"
+  ) {
+    return 0;
+  }
+
+  return Date.now() - (performance.now() - time);
+};
+
 /**
  * Several different primitive types are valid as TimeInput, normalize to a whole number of epoch milliseconds
- * to simplify communication with the native modules. `0` means no time was given and the native side uses the
- * current time; invalid input is replaced by `0` with a warning.
+ * to simplify communication with the native modules. normalizeTime treats a number below 1e11 as a performance.now()
+ * value, and any other number, a Date or an HrTime as epoch time. `0` means no time was given and the native side
+ * uses the current time; invalid input is replaced by `0` with a warning.
  *
  * See https://reactnative.dev/docs/native-modules-android#argument-types and https://reactnative.dev/docs/native-modules-ios#argument-types
  */
@@ -22,7 +53,7 @@ const normalizeTime = (time?: TimeInput): number => {
   let epochMilliseconds = 0;
 
   if (typeof time === "number") {
-    epochMilliseconds = time;
+    epochMilliseconds = numberToEpochMilliseconds(time);
   } else if (time instanceof Date) {
     epochMilliseconds = time.getTime();
   } else if (

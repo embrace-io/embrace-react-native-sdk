@@ -64,6 +64,86 @@ describe("normalizeTime", () => {
   });
 });
 
+describe("normalizeTime with performance.now() values", () => {
+  // jest.useFakeTimers sets performance.now() to 0 and Date.now() to BOOT_TIME, and advanceTimersByTime advances
+  // both by the same amount, so a performance.now() value v converts to BOOT_TIME + v
+  const BOOT_TIME = 1718306365001;
+  const UPTIME = 60_000;
+
+  let warn: jest.SpyInstance;
+
+  beforeEach(() => {
+    warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.useFakeTimers({now: BOOT_TIME});
+    jest.advanceTimersByTime(UPTIME);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it("converts the current reading to the current time", () => {
+    expect(normalizeTime(performance.now())).toBe(Date.now());
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("converts an older reading to the time it was taken", () => {
+    const recorded = performance.now();
+    const recordedAt = Date.now();
+    jest.advanceTimersByTime(10_000);
+
+    expect(normalizeTime(recorded)).toBe(recordedAt);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {timeInput: 40000.5, expected: BOOT_TIME + 40001},
+    {timeInput: 0.3, expected: BOOT_TIME},
+    {timeInput: UPTIME + 20, expected: BOOT_TIME + UPTIME + 20},
+    {timeInput: 1e11 - 1, expected: BOOT_TIME + 1e11 - 1},
+  ])(
+    "converts %p to the boot time plus the value, rounded",
+    ({timeInput, expected}: {timeInput: number; expected: number}) => {
+      expect(normalizeTime(timeInput)).toBe(expected);
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    {timeInput: 1e11, expected: 1e11},
+    {timeInput: 1718306365001, expected: 1718306365001},
+    {timeInput: new Date(5000), expected: 5000},
+    {timeInput: [5, 0] as HrTime, expected: 5000},
+  ])(
+    "reads %p as epoch milliseconds",
+    ({timeInput, expected}: {timeInput: TimeInput; expected: number}) => {
+      expect(normalizeTime(timeInput)).toBe(expected);
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    {name: "missing", value: undefined},
+    {name: "without now", value: {}},
+  ])(
+    "rejects a performance.now() value with a warning when performance is $name",
+    ({value}) => {
+      jest.replaceProperty(
+        globalThis,
+        "performance",
+        value as unknown as Performance,
+      );
+
+      expect(normalizeTime(40000)).toBe(0);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        "[Embrace] received invalid time input '40000', using the current time instead",
+      );
+    },
+  );
+});
+
 describe("isAttributes", () => {
   it.each([
     {input: {attr: "foo"}, expected: true},
