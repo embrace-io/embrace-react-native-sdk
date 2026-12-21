@@ -88,8 +88,12 @@ jest.mock("../tracerProvider/TracerProviderModule", () => ({
 }));
 
 describe("Embrace Native Tracer Provider", () => {
+  // Spans that are given no time, or an invalid one, are stamped with Date.now() in JS
+  const NOW = 1765987200000;
+
   beforeEach(async () => {
     jest.resetAllMocks();
+    jest.spyOn(Date, "now").mockReturnValue(NOW);
 
     mockStartSpan.mockReturnValue(
       Promise.resolve({
@@ -142,7 +146,7 @@ describe("Embrace Native Tracer Provider", () => {
       (span as EmbraceNativeSpan).nativeID(),
       "my-span",
       "",
-      0,
+      NOW,
       {},
       [],
       "",
@@ -221,7 +225,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       (parent as EmbraceNativeSpan).nativeID(),
@@ -247,7 +251,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       "",
@@ -266,7 +270,7 @@ describe("Embrace Native Tracer Provider", () => {
         expect.any(String),
         "my-active-span",
         "",
-        0,
+        NOW,
         {},
         [],
         "",
@@ -283,7 +287,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       parentNativeID,
@@ -302,7 +306,7 @@ describe("Embrace Native Tracer Provider", () => {
         expect.any(String),
         "my-active-span",
         "CLIENT",
-        0,
+        NOW,
         {},
         [],
         "",
@@ -319,7 +323,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       parentNativeID,
@@ -341,7 +345,7 @@ describe("Embrace Native Tracer Provider", () => {
         expect.any(String),
         "my-active-span",
         "CLIENT",
-        0,
+        NOW,
         {},
         [],
         "",
@@ -358,7 +362,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       (parent as EmbraceNativeSpan).nativeID(),
@@ -455,7 +459,7 @@ describe("Embrace Native Tracer Provider", () => {
       (span as EmbraceNativeSpan).nativeID(),
       "my-event",
       {},
-      0,
+      NOW,
     );
   });
 
@@ -468,7 +472,7 @@ describe("Embrace Native Tracer Provider", () => {
       (span as EmbraceNativeSpan).nativeID(),
       "my-event",
       {"my-attr": "val1"},
-      0,
+      NOW,
     );
   });
 
@@ -597,7 +601,7 @@ describe("Embrace Native Tracer Provider", () => {
       (span as EmbraceNativeSpan).nativeID(),
       "exception",
       {"exception.message": "error", "exception.type": "error-name"},
-      0,
+      NOW,
     );
   });
 
@@ -619,7 +623,7 @@ describe("Embrace Native Tracer Provider", () => {
         "exception.type": "error-code",
         "exception.stacktrace": "error-stack-trace",
       },
-      0,
+      NOW,
     );
   });
 
@@ -646,7 +650,7 @@ describe("Embrace Native Tracer Provider", () => {
 
     expect(mockEndSpan).toHaveBeenCalledWith(
       (span as EmbraceNativeSpan).nativeID(),
-      0,
+      NOW,
     );
     expect(span.isRecording()).toBe(false);
 
@@ -714,7 +718,7 @@ describe("Embrace Native Tracer Provider", () => {
       (span as EmbraceNativeSpan).nativeID(),
       "my-span",
       "",
-      0,
+      NOW,
       {},
       [],
       "",
@@ -737,7 +741,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       (parent as EmbraceNativeSpan).nativeID(),
@@ -767,7 +771,7 @@ describe("Embrace Native Tracer Provider", () => {
       (span as EmbraceNativeSpan).nativeID(),
       "emb-screen-view",
       "",
-      0,
+      NOW,
       {
         "view.name": "my-view",
         "emb.type": "ux.view",
@@ -779,7 +783,7 @@ describe("Embrace Native Tracer Provider", () => {
     span.end();
     expect(mockEndSpan).toHaveBeenCalledWith(
       (span as EmbraceNativeSpan).nativeID(),
-      0,
+      NOW,
     );
   });
 
@@ -796,7 +800,7 @@ describe("Embrace Native Tracer Provider", () => {
     );
     expect(mockEndSpan).toHaveBeenCalledWith(
       (span as EmbraceNativeSpan).nativeID(),
-      0,
+      NOW,
     );
   });
 
@@ -815,7 +819,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "the-child",
       "",
-      0,
+      NOW,
       {},
       [],
       (parentSpan as EmbraceNativeSpan).nativeID(),
@@ -873,7 +877,7 @@ describe("Embrace Native Tracer Provider", () => {
       spanNativeID,
       "completed-span-event-2",
       {},
-      0,
+      NOW,
     );
     expect(mockSetStatus).toHaveBeenCalledWith(spanNativeID, {
       code: "ERROR",
@@ -892,14 +896,14 @@ describe("Embrace Native Tracer Provider", () => {
       expect.any(String),
       "completed-span",
       "",
-      0,
+      NOW,
       {},
       [],
       "",
     );
     expect(mockAddEvent).not.toHaveBeenCalled();
     expect(mockSetStatus).not.toHaveBeenCalled();
-    expect(mockEndSpan).toHaveBeenCalledWith(expect.any(String), 0);
+    expect(mockEndSpan).toHaveBeenCalledWith(expect.any(String), NOW);
   });
 
   it("should reuse the tracer for the same name, version and schemaUrl", () => {
@@ -940,7 +944,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       parentNativeID,
@@ -970,7 +974,7 @@ describe("Embrace Native Tracer Provider", () => {
       (child as EmbraceNativeSpan).nativeID(),
       "my-child-span",
       "",
-      0,
+      NOW,
       {},
       [],
       "",
