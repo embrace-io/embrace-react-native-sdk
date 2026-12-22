@@ -172,14 +172,15 @@ class EmbraceTracerProviderModuleTest {
         }
 
         assertEquals(3, span1.links.size)
-        assertEquals("END_SESSION_PART", span1.links[0].attributes["emb.link_type"])
-        assertEquals("1111000011110000", span1.links[1].spanContext.spanId)
-        assertEquals("22220000222200002222000022220000", span1.links[1].spanContext.traceId)
-        assertEquals(1, span1.links[1].attributes.size)
-        assertEquals("my-link-attr", span1.links[1].attributes["link-attr-1"])
-        assertEquals("6666000066660000", span1.links[2].spanContext.spanId)
-        assertEquals("77770000777700007777000077770000", span1.links[2].spanContext.traceId)
-        assertEquals(0, span1.links[2].attributes.size)
+        // Links given at creation are applied before the span starts, so they come ahead of the SDK's session part link
+        assertEquals("END_SESSION_PART", span1.links[2].attributes["emb.link_type"])
+        assertEquals("1111000011110000", span1.links[0].spanContext.spanId)
+        assertEquals("22220000222200002222000022220000", span1.links[0].spanContext.traceId)
+        assertEquals(1, span1.links[0].attributes.size)
+        assertEquals("my-link-attr", span1.links[0].attributes["link-attr-1"])
+        assertEquals("6666000066660000", span1.links[1].spanContext.spanId)
+        assertEquals("77770000777700007777000077770000", span1.links[1].spanContext.traceId)
+        assertEquals(0, span1.links[1].attributes.size)
 
         assertEquals(1728386928001000000, span1.endTimestamp)
     }

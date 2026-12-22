@@ -9,7 +9,7 @@ import com.facebook.react.bridge.WritableNativeMap
 import io.embrace.android.embracesdk.Embrace
 import io.opentelemetry.kotlin.ExperimentalApi
 import io.opentelemetry.kotlin.attributes.AttributesMutator
-import io.opentelemetry.kotlin.context.rootContext
+import io.opentelemetry.kotlin.context.Context
 import io.opentelemetry.kotlin.tracing.Span
 import io.opentelemetry.kotlin.tracing.SpanContext
 import io.opentelemetry.kotlin.tracing.SpanKind
@@ -17,7 +17,6 @@ import io.opentelemetry.kotlin.tracing.SpanLinkCreator
 import io.opentelemetry.kotlin.tracing.StatusData
 import io.opentelemetry.kotlin.tracing.Tracer
 import io.opentelemetry.kotlin.tracing.TracerProvider
-import io.opentelemetry.kotlin.tracing.createSpanContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.logging.Logger
@@ -109,7 +108,7 @@ class EmbraceTracerProviderModuleImpl(
         val traceId = map.getString(SPAN_CONTEXT_TRACE_ID_KEY) ?: ""
         val spanId = map.getString(SPAN_CONTEXT_SPAN_ID_KEY) ?: ""
 
-        return createSpanContext(traceId, spanId)
+        return SpanContext.create(traceId, spanId)
     }
 
     private fun spanContextToWritableMap(spanContext: SpanContext?): WritableMap {
@@ -219,7 +218,7 @@ class EmbraceTracerProviderModuleImpl(
         }
 
         val parent = if (parentId.isEmpty()) null else getSpan(parentId)
-        val parentContext = if (parent == null) rootContext() else rootContext().storeSpan(parent)
+        val parentContext = if (parent == null) Context.root() else Span.storeInContext(Context.root(), parent)
 
         if (activeSpans.size > MAX_STORED_SPANS) {
             val msg = "too many active spans being tracked, ignoring"
