@@ -6,6 +6,8 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReadableMap;
 
+import androidx.annotation.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,6 +30,10 @@ public class EmbraceManagerModuleImpl {
     private static final String JAVASCRIPT_PATCH_NUMBER_KEY = "javaScriptPatchNumber";
     private static final String JAVASCRIPT_PATCH_NUMBER_RESOURCE = "javascript_patch_number";
     private static final String USER_PERSONAS_UNSUPPORTED = "User personas are not supported by the Embrace Android SDK";
+
+    // Both clocks read whole milliseconds, so with no clock change between them their difference still reads -1, 0
+    // or +1 ms. An offset below 2 ms is that rounding noise, not a clock change
+    private static final long MIN_CLOCK_OFFSET_MS = 2L;
 
     private final ReactApplicationContext context;
 
@@ -62,6 +68,57 @@ public class EmbraceManagerModuleImpl {
 
     public EmbraceInternalInterface getInternalInterface() {
         return EmbraceInternalApi.INSTANCE.getInternalInterface();
+    }
+
+    /**
+     * The Android SDK's clock, which anchors to the wall clock once per process and ignores later changes
+     */
+    public long getSdkClockMs() {
+        return Embrace.INSTANCE.getSdkCurrentTimeMs();
+    }
+
+    public long getWallClockMs() {
+        return System.currentTimeMillis();
+    }
+
+    /**
+     * Shifts a JS wall-clock time onto the SDK's clock, which is the clock the internal interface's
+     * startScreen expects. Both clocks advance together, so the offset read on arrival still applies
+     * after bridge delay unless the wall clock stepped in between
+     */
+    @Nullable
+    private Long toSdkClock(@Nullable Double wallClockMs) {
+        if (wallClockMs == null) {
+            return null;
+        }
+        if (wallClockMs.isNaN() || wallClockMs.isInfinite() || wallClockMs <= 0) {
+            Log.w("Embrace", "Invalid navigation start " + wallClockMs + ", reporting the screen without one");
+            return null;
+        }
+        long timeMs = wallClockMs.longValue();
+        long offset = getSdkClockMs() - getWallClockMs();
+        return Math.abs(offset) >= MIN_CLOCK_OFFSET_MS ? timeMs + offset : timeMs;
+    }
+
+    /**
+     * Reports a JS screen to the Android SDK. A null navigation start means the screen was returned to
+     */
+    public void startScreen(String name, @Nullable Double navigationStartMs, Promise promise) {
+        try {
+            getInternalInterface().startScreen(name, toSdkClock(navigationStartMs));
+            promise.resolve(true);
+        } catch(Exception e) {
+            promise.reject("START_SCREEN_ERROR", "Error starting screen", e);
+        }
+    }
+
+    public void stopScreen(Promise promise) {
+        try {
+            getInternalInterface().stopScreen();
+            promise.resolve(true);
+        } catch(Exception e) {
+            promise.reject("STOP_SCREEN_ERROR", "Error stopping screen", e);
+        }
     }
 
     public void setUserIdentifier(String userIdentifier, Promise promise) {

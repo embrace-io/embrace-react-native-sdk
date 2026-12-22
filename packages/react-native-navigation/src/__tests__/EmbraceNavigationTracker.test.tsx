@@ -12,6 +12,14 @@ import {
   createInstanceProvider,
 } from "./helpers/provider";
 import {TestSpanExporter} from "./helpers/exporter";
+
+const mockReportScreenStart = jest.fn();
+const mockReportScreenStop = jest.fn();
+jest.mock("../instrumentation/utils/screenReporter", () => ({
+  reportScreenStart: (name: string, navigationStartMs: number | null) =>
+    mockReportScreenStart(name, navigationStartMs),
+  reportScreenStop: () => mockReportScreenStop(),
+}));
 // hacky way of letting jest.spyOn work as usual. there is some kind of bug that prevents to spy directly into the `useNavigationContainerRef` hook
 const rnn2 = {...rnn};
 
@@ -291,5 +299,43 @@ describe("EmbraceNavigationTracker.tsx", () => {
         },
       },
     ]);
+  });
+  it("should report each focused route to the native SDK as a screen", function () {
+    const dateNow = jest.spyOn(Date, "now");
+    const {unmount} = render(<AppWithProvider exporter={exporter} />);
+
+    const listenerFor = (eventName: string) =>
+      mockAddListener.mock.calls.find(([name]) => name === eventName)?.[1];
+    const onState = listenerFor("state");
+    const onAction = listenerFor("__unsafe_action__");
+    const tabs = {routes: [{key: "home-1"}, {key: "details-1"}]};
+
+    // launch: the first route has no navigation start
+    mockGetCurrentRoute.mockReturnValue({key: "home-1", name: "homeView"});
+    onState({data: {state: tabs}});
+    expect(mockReportScreenStart).toHaveBeenLastCalledWith("homeView", null);
+
+    // forward: the navigation start is the dispatch time, not the state change's
+    dateNow.mockReturnValue(5000);
+    onAction({data: {action: {type: "JUMP_TO"}, noop: false}});
+    dateNow.mockReturnValue(5200);
+    mockGetCurrentRoute.mockReturnValue({
+      key: "details-1",
+      name: "detailsView",
+    });
+    onState({data: {state: tabs}});
+    expect(mockReportScreenStart).toHaveBeenLastCalledWith("detailsView", 5000);
+
+    // back to a visited tab: a return, with no navigation start
+    dateNow.mockReturnValue(6000);
+    onAction({data: {action: {type: "JUMP_TO"}, noop: false}});
+    mockGetCurrentRoute.mockReturnValue({key: "home-1", name: "homeView"});
+    onState({data: {state: tabs}});
+    expect(mockReportScreenStart).toHaveBeenLastCalledWith("homeView", null);
+    expect(mockReportScreenStart).toHaveBeenCalledTimes(3);
+
+    unmount();
+    expect(mockReportScreenStop).toHaveBeenCalledTimes(1);
+    dateNow.mockRestore();
   });
 });

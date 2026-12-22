@@ -148,6 +148,79 @@ class RNEmbraceCoreTest {
         assertTrue(started)
     }
 
+    private fun moduleWithClockOffset(rn: EmbraceInternalInterface, offsetMs: Long): EmbraceManagerModuleImpl {
+        val wallClockMs = 1_700_000_000_000L
+        val module = moduleWithInternalInterface(rn)
+        doReturn(wallClockMs + offsetMs).whenever(module).sdkClockMs
+        doReturn(wallClockMs).whenever(module).wallClockMs
+        return module
+    }
+
+    @Test
+    fun startScreenMovesTheNavigationStartToTheSdkClock() {
+        val navigationStartMs = 1_718_386_928_001L
+        // An offset below 2 ms is rounding noise between the two clocks and is not applied
+        val cases = listOf(5000L to 5000L, -5000L to -5000L, 2L to 2L, -2L to -2L, 1L to 0L, -1L to 0L, 0L to 0L)
+        for ((offsetMs, expectedShiftMs) in cases) {
+            val rn: EmbraceInternalInterface = mock()
+            val screenPromise: Promise = mock()
+
+            moduleWithClockOffset(rn, offsetMs).startScreen("home", navigationStartMs.toDouble(), screenPromise)
+
+            verify(rn).startScreen("home", navigationStartMs + expectedShiftMs)
+            verify(screenPromise).resolve(true)
+        }
+    }
+
+    @Test
+    fun startScreenKeepsANullNavigationStartNull() {
+        val rn: EmbraceInternalInterface = mock()
+
+        moduleWithClockOffset(rn, 5000L).startScreen("home", null, promise)
+
+        verify(rn).startScreen("home", null)
+        verify(promise).resolve(true)
+    }
+
+    @Test
+    fun startScreenDropsAnInvalidNavigationStart() {
+        for (invalid in listOf(Double.NaN, Double.POSITIVE_INFINITY, -1.0, 0.0)) {
+            val rn: EmbraceInternalInterface = mock()
+
+            moduleWithClockOffset(rn, 5000L).startScreen("home", invalid, promise)
+
+            verify(rn).startScreen("home", null)
+        }
+    }
+
+    @Test
+    fun startScreenRejectsWhenTheSdkThrows() {
+        val rn: EmbraceInternalInterface = mock {
+            on { startScreen(anyOrNull(), anyOrNull()) } doThrow RuntimeException("failed")
+        }
+
+        moduleWithInternalInterface(rn).startScreen("home", null, promise)
+
+        verify(promise).reject(Mockito.eq("START_SCREEN_ERROR"), Mockito.anyString(), Mockito.any(Throwable::class.java))
+    }
+
+    @Test
+    fun stopScreen() {
+        val rn: EmbraceInternalInterface = mock()
+
+        moduleWithInternalInterface(rn).stopScreen(promise)
+
+        verify(rn).stopScreen()
+        verify(promise).resolve(true)
+    }
+
+    @Test
+    fun defaultClocksAreSdkAndWallClock() {
+        val module = EmbraceManagerModuleImpl(mock())
+        assertEquals(Embrace.getSdkCurrentTimeMs().toDouble(), module.sdkClockMs.toDouble(), 1000.0)
+        assertEquals(System.currentTimeMillis().toDouble(), module.wallClockMs.toDouble(), 1000.0)
+    }
+
     @Test
     fun logNetworkRequest() {
         val url = "http://request.com/v1/log/network/request"

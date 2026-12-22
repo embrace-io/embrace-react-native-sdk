@@ -7,6 +7,7 @@ export * from "./api/error";
 export * from "./api/log";
 export * from "./api/session";
 export * from "./api/network";
+export * from "./api/screen";
 export * from "./api/user";
 export * from "./components/EmbraceErrorBoundary";
 export * from "./tracerProvider";

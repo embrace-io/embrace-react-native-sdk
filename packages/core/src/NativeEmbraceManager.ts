@@ -25,6 +25,8 @@ export interface Spec extends TurboModule {
   clearAllUserPersonas(): Promise<boolean>;
 
   addBreadcrumb(event: string): Promise<boolean>;
+  startScreen(name: string, navigationStartMs: number | null): Promise<boolean>;
+  stopScreen(): Promise<boolean>;
   logMessageWithSeverityAndProperties(
     message: string,
     severity: string,

@@ -138,6 +138,21 @@ RCT_EXPORT_METHOD(addBreadcrumb:(NSString *)event
   [self.impl addBreadcrumb:event resolver:resolve rejecter:reject];
 }
 
+// Screens are reported to the Android SDK only; the Apple SDK has no screen model for them yet
+RCT_EXPORT_METHOD(startScreen:(NSString *)name
+                  navigationStartMs:(NSNumber *)navigationStartMs
+                  resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject)
+{
+  resolve(@NO);
+}
+
+RCT_EXPORT_METHOD(stopScreen:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject)
+{
+  resolve(@NO);
+}
+
 RCT_EXPORT_METHOD(logMessageWithSeverityAndProperties:(NSString *)message
                   severity:(NSString *)severity
                   properties:(NSDictionary *)properties

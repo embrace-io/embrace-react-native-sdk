@@ -6,6 +6,8 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.ReadableMap;
 
+import androidx.annotation.Nullable;
+
 import javax.annotation.Nonnull;
 
 public class EmbraceManagerModule extends ReactContextBaseJavaModule {
@@ -90,6 +92,16 @@ public class EmbraceManagerModule extends ReactContextBaseJavaModule {
     @ReactMethod
     public void clearAllUserPersonas(Promise promise) {
         impl.clearAllUserPersonas(promise);
+    }
+
+    @ReactMethod
+    public void startScreen(String name, @Nullable Double navigationStartMs, Promise promise) {
+        impl.startScreen(name, navigationStartMs, promise);
+    }
+
+    @ReactMethod
+    public void stopScreen(Promise promise) {
+        impl.stopScreen(promise);
     }
 
     @ReactMethod

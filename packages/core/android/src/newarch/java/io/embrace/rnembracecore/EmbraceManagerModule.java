@@ -4,6 +4,8 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReadableMap;
 
+import androidx.annotation.Nullable;
+
 public class EmbraceManagerModule extends NativeEmbraceManagerSpec {
     private final EmbraceManagerModuleImpl impl;
 
@@ -80,6 +82,16 @@ public class EmbraceManagerModule extends NativeEmbraceManagerSpec {
     @Override
     public void clearAllUserPersonas(Promise promise) {
         impl.clearAllUserPersonas(promise);
+    }
+
+    @Override
+    public void startScreen(String name, @Nullable Double navigationStartMs, Promise promise) {
+        impl.startScreen(name, navigationStartMs, promise);
+    }
+
+    @Override
+    public void stopScreen(Promise promise) {
+        impl.stopScreen(promise);
     }
 
     @Override
