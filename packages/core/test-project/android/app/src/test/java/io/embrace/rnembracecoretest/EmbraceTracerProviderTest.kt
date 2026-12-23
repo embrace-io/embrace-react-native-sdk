@@ -73,6 +73,18 @@ class EmbraceTracerProviderModuleTest {
         private val promise: Promise = mock()
         private var extraAttributes: List<String> = listOf()
         private var sdkStarted = false
+        private const val WALL_CLOCK_MS = 1_700_000_000_000L
+
+        @JvmStatic
+        fun moduleWithClockOffset(offsetMs: Long): EmbraceTracerProviderModuleImpl {
+            val module = EmbraceTracerProviderModuleImpl(
+                JavaOnlyMapMapBuilder(),
+                sdkClockMs = { WALL_CLOCK_MS + offsetMs },
+                wallClockMs = { WALL_CLOCK_MS }
+            )
+            module.setupTracer("test", "v1", "")
+            return module
+        }
 
         @JvmStatic
         fun setupOTELTracerProvider(processor: SpanProcessor): TracerProvider {
@@ -96,8 +108,9 @@ class EmbraceTracerProviderModuleTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertTrue(Embrace.isStarted)
 
-            tracerProviderModule = EmbraceTracerProviderModuleImpl(JavaOnlyMapMapBuilder())
-            tracerProviderModule.setupTracer("test", "v1", "")
+            // Under Robolectric the real SDK clock drifts apart from the wall clock as the test runs, so the
+            // shared module is pinned to a zero offset and the clock correction is tested on its own modules below
+            tracerProviderModule = moduleWithClockOffset(0L)
 
             extraAttributes = listOf("emb.process_identifier", "emb.type", "emb.user_session_id", "emb.session_part_id")
             sdkStarted = true
@@ -484,10 +497,10 @@ class EmbraceTracerProviderModuleTest {
     @Test
     fun invalidTimesFallBackToNow() {
         // A span given no time (0.0) records native "now", which is what an invalid time should fall back to
-        startAddEventAndEnd("control", 0.0)
+        startAndEndSpanWithEvent("control", 0.0)
         val invalidTimes = listOf(Double.NaN, Double.POSITIVE_INFINITY, -1.0, 1e16)
         for (time in invalidTimes) {
-            startAddEventAndEnd("invalid $time", time)
+            startAndEndSpanWithEvent("invalid $time", time)
         }
 
         val control = spanProcessor.spans.single { it.name == "control" }
@@ -502,17 +515,122 @@ class EmbraceTracerProviderModuleTest {
         }
     }
 
-    private fun startAddEventAndEnd(name: String, time: Double) {
-        tracerProviderModule.startSpan(
-            "test", "v1", "", name,
-            name, "", time, JavaOnlyMap(), JavaOnlyArray(),
+    @Test
+    fun explicitTimesMoveToSdkClock() {
+        val start = 1718386928001.0
+        val event = 1718386928052.0
+        val end = 1718386929001.0
+        // An offset below 2 ms is rounding noise between the two clocks and is not applied
+        val cases = listOf(5000L to 5000L, -5000L to -5000L, 2L to 2L, -2L to -2L, 1L to 0L, -1L to 0L)
+        for ((offsetMs, expectedShiftMs) in cases) {
+            val name = "offset $offsetMs"
+            startAndEndSpanWithEvent(name, start, event, end, moduleWithClockOffset(offsetMs))
+
+            val span = spanProcessor.spans.single { it.name == name }
+            assertEquals(name, nanos(start + expectedShiftMs), span.startEpochNanos)
+            assertEquals(name, nanos(event + expectedShiftMs), span.events[0].epochNanos)
+            assertEquals(name, nanos(end + expectedShiftMs), span.endEpochNanos)
+        }
+    }
+
+    @Test
+    fun clockChangeMidSpanKeepsDuration() {
+        var wallStepMs = 0L
+        val module = EmbraceTracerProviderModuleImpl(
+            JavaOnlyMapMapBuilder(),
+            sdkClockMs = { WALL_CLOCK_MS },
+            wallClockMs = { WALL_CLOCK_MS + wallStepMs }
+        )
+        module.setupTracer("test", "v1", "")
+        val start = 1718386928001.0
+
+        module.startSpan(
+            "test", "v1", "", "clock change",
+            "clock change", "", start, JavaOnlyMap(), JavaOnlyArray(),
             "", promise
         )
-        tracerProviderModule.addEvent(name, "my-event", JavaOnlyMap(), time)
-        tracerProviderModule.endSpan(name, time)
+        // The wall clock is set 5 s forward, then the span ends 1 s after it started
+        wallStepMs = 5000L
+        module.addEvent("clock change", "my-event", JavaOnlyMap(), start + 500 + wallStepMs)
+        module.endSpan("clock change", start + 1000 + wallStepMs)
+
+        val span = spanProcessor.spans.single { it.name == "clock change" }
+        assertEquals(nanos(start), span.startEpochNanos)
+        assertEquals(nanos(start + 500), span.events[0].epochNanos)
+        assertEquals(nanos(start + 1000), span.endEpochNanos)
+    }
+
+    @Test
+    fun noTimeAndOutOfRangeTimesIgnoreClockOffset() {
+        // Native stamps these itself, already in its own clock, so a 1 hour offset must not move them
+        val hourAhead = moduleWithClockOffset(3_600_000L)
+        val hourBehind = moduleWithClockOffset(-3_600_000L)
+        startAndEndSpanWithEvent("control", 0.0)
+        val cases = mapOf(
+            "no time" to (hourAhead to 0.0),
+            "invalid" to (hourAhead to -1.0),
+            "past the upper bound once shifted" to (hourAhead to 9_223_372_036_000.0),
+            "below zero once shifted" to (hourBehind to 5000.0)
+        )
+        for ((name, case) in cases) {
+            val (module, time) = case
+            startAndEndSpanWithEvent(name, time, time, time, module)
+        }
+
+        val control = spanProcessor.spans.single { it.name == "control" }
+        val offsetSpans = spanProcessor.spans.filter { it.name != "control" }
+        assertEquals(cases.size, offsetSpans.size)
+
+        val toleranceMs = 1000.0
+        for (span in offsetSpans) {
+            assertEquals(span.name, millis(control.startEpochNanos), millis(span.startEpochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.events[0].epochNanos), millis(span.events[0].epochNanos), toleranceMs)
+            assertEquals(span.name, millis(control.endEpochNanos), millis(span.endEpochNanos), toleranceMs)
+        }
+    }
+
+    @Test
+    fun defaultClocksAreSdkAndWallClock() {
+        mockkObject(Embrace)
+        try {
+            val offsetMs = 3_600_000L
+            every { Embrace.getSdkCurrentTimeMs() } answers { System.currentTimeMillis() + offsetMs }
+            val module = EmbraceTracerProviderModuleImpl(JavaOnlyMapMapBuilder())
+            module.setupTracer("test", "v1", "")
+            val start = 1718386928001.0
+            startAndEndSpanWithEvent("default clocks", start, start, start, module)
+
+            val span = spanProcessor.spans.single { it.name == "default clocks" }
+            // The two clocks are read one after the other, so the offset can come out a little short
+            assertEquals(start + offsetMs, millis(span.startEpochNanos), 100.0)
+        } finally {
+            unmockkObject(Embrace)
+        }
+    }
+
+    private fun startAndEndSpanWithEvent(name: String, time: Double) {
+        startAndEndSpanWithEvent(name, time, time, time, tracerProviderModule)
+    }
+
+    private fun startAndEndSpanWithEvent(
+        name: String,
+        start: Double,
+        event: Double,
+        end: Double,
+        module: EmbraceTracerProviderModuleImpl
+    ) {
+        module.startSpan(
+            "test", "v1", "", name,
+            name, "", start, JavaOnlyMap(), JavaOnlyArray(),
+            "", promise
+        )
+        module.addEvent(name, "my-event", JavaOnlyMap(), event)
+        module.endSpan(name, end)
     }
 
     private fun millis(epochNanos: Long): Double = epochNanos / 1_000_000.0
+
+    private fun nanos(epochMs: Double): Long = epochMs.toLong() * 1_000_000
 
     @Test
     fun addLinks() {
